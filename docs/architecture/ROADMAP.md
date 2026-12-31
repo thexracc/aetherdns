@@ -60,6 +60,10 @@ M1 (app shell/data) and M2 (Rust core/UDP VPN) may overlap after M0 contracts ar
 
 **Tests:** CI skeleton green; manifest/allow-list static checks; `scripts/verify-native-alignment.sh` passes; static asset placeholders validated; keystore backup checklist signed off (human); M0 gate checklist in `TESTING.md` §11.
 
+**M0 status (2026-12-31):**
+- Complete and verified: owner approvals/confirmations; public repo/contracts/CI; T-1 toolchain pins (Rust 1.101.0 asserted in CI); release keystore + off-device backup/fingerprint; protected `release` environment secrets/variable; green CI; signed `v0.0.1-rc1` dry-run workflow run `53023649775` on commit `6930df8` (fingerprint, 16 KB zipalign/LOAD alignment, manifest/ABI checks, checksums, artifact upload, temporary-keystore deletion; `publish` job skipped; no GitHub Release published).
+- Remaining M0 device-only item: install the debug APK on the Galaxy A22 and confirm `NativeSmoke` shows `OK 0.1.0; bad-config=INVALID_CONFIG` (host C ABI tests and JVM tests already pass). The `publish` job remains intentionally unexercised until the owner authorizes a release.
+
 **Risks**
 - Exact AGP/Compose/AndroidX/NDK/Rust-stable versions unknown at design time (T-1) → resolve via live registry lookup and one CI iteration spiral; record in `BUILD_AND_CI.md`.
 - `ring` vs `aws-lc-rs` cross-compile failure (T-2) → spike in M0/M2; switch dependency without changing TLS policy.

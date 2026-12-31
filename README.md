@@ -2,7 +2,7 @@
 
 A straightforward, fully open-source Android DNS changer built with Kotlin, Jetpack Compose, and a Rust networking core. It routes DNS sent through Android's system resolver to a resolver you control — plain UDP, DNS-over-TLS, or DNS-over-HTTPS — with virtual-DNS-only split-tunnel routing, TLS verification, and protected upstream sockets.
 
-**Status:** M0 (repository bootstrap and frozen contracts) in progress. This repository does not yet implement the VPN data path; see the roadmap below. No release is published yet.
+**Status:** M0 (repository bootstrap, frozen contracts, and signed release-workflow dry run) in progress; remaining device-only FFI smoke pending. This repository does not yet implement the VPN data path; see the roadmap below. No release is published yet.
 
 - **License:** [MIT](LICENSE) — `Copyright (c) 2026 AetherDNS contributors`
 - **Platform:** Android 13+ (API 33), `arm64-v8a`
