@@ -15,6 +15,11 @@ on:
         required: true
         type: boolean
         default: true
+      dry_run:
+        description: Build, sign, and verify artifacts without publishing a GitHub Release
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -53,6 +58,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REQUESTED_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
           INPUT_PRERELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease || false }}
+          INPUT_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
         run: |
           set -euo pipefail
           tag="$REQUESTED_TAG"
@@ -68,12 +74,17 @@ jobs:
           version_name="${tag#v}"
           version_code=$((10#$maj * 10000 + 10#$min * 100 + 10#$pat))
 
-          git fetch --force --tags origin >/dev/null 2>&1 || true
-          commit="$(git rev-parse -q --verify "refs/tags/${tag}^{commit}")" || {
-            echo "error: tag '${tag}' does not exist in the repository" >&2
-            exit 1
-          }
           git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
+          if [[ "${INPUT_DRY_RUN:-false}" == "true" ]]; then
+            commit="$(git rev-parse HEAD)"
+            echo "Dry run: signing and verifying commit ${commit} without creating a tag or publishing"
+          else
+            git fetch --force --tags origin >/dev/null 2>&1 || true
+            commit="$(git rev-parse -q --verify "refs/tags/${tag}^{commit}")" || {
+              echo "error: tag '${tag}' does not exist in the repository" >&2
+              exit 1
+            }
+          fi
           if ! git merge-base --is-ancestor "$commit" refs/remotes/origin/main; then
             echo "error: commit ${commit} for tag '${tag}' is not on main" >&2
             exit 1
@@ -200,6 +211,7 @@ jobs:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          AETHERDNS_CERT_SHA256: ${{ vars.AETHERDNS_CERT_SHA256 }}
         run: |
           set -euo pipefail
           umask 077
@@ -209,7 +221,18 @@ jobs:
           test -s "$keystore"
           keytool -list -keystore "$keystore" -storetype PKCS12 \
             -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" >/dev/null
-          echo "Decoded and verified temporary release keystore."
+          actual_sha="$(keytool -list -v -keystore "$keystore" -storetype PKCS12 \
+            -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" \
+            | awk -F'SHA256: *' 'NF>1 {print $2; exit}' \
+            | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')"
+          expected_sha="$(printf '%s' "$AETHERDNS_CERT_SHA256" | tr '[:upper:]' '[:lower:]' | tr -d ':[:space:]')"
+          if [[ "$actual_sha" != "$expected_sha" ]]; then
+            echo "error: decoded keystore certificate SHA-256 does not match AETHERDNS_CERT_SHA256" >&2
+            echo "  expected: $expected_sha" >&2
+            echo "  actual:   $actual_sha" >&2
+            exit 1
+          fi
+          echo "Decoded and verified temporary release keystore (certificate SHA-256 matches)."
 
       - name: Build signed release APK
         working-directory: android
@@ -322,6 +345,7 @@ jobs:
   publish:
     name: Publish GitHub Release
     needs: [validate, sign-and-verify]
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run != true }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

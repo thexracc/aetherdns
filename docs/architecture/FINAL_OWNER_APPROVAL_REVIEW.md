@@ -6,6 +6,7 @@
 **Scope:** Final owner-approval review of the 11 v2.1 design documents, `NETWORK_ROUTING_REVIEW.md`, and `AetherDNS-Phase0-Audit-Report.md`
 **Reference repository:** `dnschanger-mobile` @ `74d7aa1ce41ab22032547ff6b6d17bf6f62f5dcb` — clean, read-only, not modified for this review
 **Files changed by this review:** **only this new file** was created; no existing architecture document, routing review, audit report, or reference-repository file was modified
+**Post-approval status (2026-12-31):** Historical pre-approval snapshot; owner decisions are recorded in `OWNER_DECISIONS.md` §3 and M0 implementation status is tracked in `BUILD_AND_CI.md`, `SECURITY.md`, and `ROADMAP.md`. Statements below such as "no key exists yet" describe the review-date baseline before M0 started.
 
 ---
 

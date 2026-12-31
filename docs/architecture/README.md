@@ -186,7 +186,7 @@ Cross-document audit performed on 2026-12-31 after applying `NETWORK_ROUTING_REV
 3. **DoH token storage.** Resolved: encrypted in `SecretStore`; decrypted only at service start into in-memory config `dohPath`; never persisted/logged/exported by Rust or Kotlin defaults; redacted from diagnostics/export.
 4. **M2 scope drift.** M2 has no cache/coalescing/DoT/DoH/TCP fallback; those start in M3 with tests; M2 acceptance doesn't depend on them.
 5. **Release dry-run wording vs SI-13.** M0 dry run must use the real release keystore on a `v0.0.x` prerelease (never debug-signed, never v1).
-6. **Signing fingerprint reference.** No key exists yet; `BUILD_AND_CI.md` §9 has an explicit **PENDING — record at M0** row and a CI gate comparing normalized `apksigner` output to `AETHERDNS_CERT_SHA256`.
+6. **Signing fingerprint reference.** Release certificate SHA-256 is `a2a4547e41fa9be786d3a8cd759e5be9a7ebfc845ec6dfc7d45321ff150a8d0d` (recorded in `BUILD_AND_CI.md` §9 and `SECURITY.md`), with a CI gate comparing normalized keystore/APK signer fingerprints to `AETHERDNS_CERT_SHA256`; signing credentials live only in the protected `release` environment.
 7. **Toolchain versions.** M0 pins recorded in `BUILD_AND_CI.md` §3 from registry metadata on 2026-12-31; CI validates actual installation of SDK 36, build-tools 36.0.0, NDK 28.2.13676358, and Rust 1.101.0.
 8. **ADR-004 covers runtime lifecycle + service restore**; `DECISIONS.md` §6 maps it. No conflict.
 9. **Naming consistency.** Protocol enum value is `PLAIN_UDP`, prose says “plain UDP”.
