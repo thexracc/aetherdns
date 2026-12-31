@@ -121,13 +121,16 @@ for forbidden in 'E: uses-permission' 'E: permission' 'E: service' 'E: receiver'
 done
 echo "OK: manifest backup/cleartext/debug and M0 allow-list checks passed"
 
-lib_entries="$(unzip -Z1 "$apk" | grep '^lib/' || true)"
-expected_lib="lib/arm64-v8a/libaetherdns_core.so"
-if [[ "$lib_entries" != "$expected_lib" ]]; then
-    echo "error: unexpected native libraries in APK; expected only $expected_lib" >&2
+lib_entries="$(unzip -Z1 "$apk" | grep '^lib/' | sort || true)"
+expected_libs=$'lib/arm64-v8a/libaetherdns_core.so\nlib/arm64-v8a/libandroidx.graphics.path.so'
+if [[ "$lib_entries" != "$expected_libs" ]]; then
+    echo "error: unexpected native libraries in APK" >&2
+    echo "expected:" >&2
+    printf '%s\n' "$expected_libs" >&2
+    echo "actual:" >&2
     printf '%s\n' "$lib_entries" >&2
     exit 1
 fi
-echo "OK: APK contains only arm64-v8a/libaetherdns_core.so"
+echo "OK: APK native libraries are arm64-v8a-only and match the pinned allow-list"
 
 echo "Release APK verification passed."

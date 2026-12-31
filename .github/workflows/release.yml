@@ -262,9 +262,12 @@ jobs:
           bash scripts/verify-release-apk.sh "$apk" "$VERSION_NAME" "$VERSION_CODE"
 
           tmpdir="$(mktemp -d)"
-          unzip -p "$apk" lib/arm64-v8a/libaetherdns_core.so > "$tmpdir/libaetherdns_core.so"
-          bash scripts/verify-native-alignment.sh "$tmpdir/libaetherdns_core.so"
-          rm -rf "$tmpdir"
+          trap 'rm -rf "$tmpdir"' EXIT
+          while IFS= read -r lib; do
+            name="$(basename "$lib")"
+            unzip -p "$apk" "$lib" > "$tmpdir/$name"
+            bash scripts/verify-native-alignment.sh "$tmpdir/$name"
+          done < <(unzip -Z1 "$apk" | grep -E '^lib/.*\.so$')
 
       - name: Generate checksums and release manifest
         env:
