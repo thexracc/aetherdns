@@ -113,7 +113,7 @@ if manifest_bool_matches debuggable true 0xffffffff; then
 fi
 
 # M0 manifest allow-list: no permissions, services, receivers, or providers.
-for forbidden in 'E: uses-permission' 'E: service' 'E: receiver' 'E: provider'; do
+for forbidden in 'E: uses-permission' 'E: permission' 'E: service' 'E: receiver' 'E: provider'; do
     if printf '%s\n' "$manifest_tree" | grep -q "$forbidden"; then
         echo "error: manifest contains forbidden element for M0 allow-list: $forbidden" >&2
         exit 1

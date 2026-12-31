@@ -30,7 +30,13 @@ class AssetAndManifestTest {
         val manifest = File("src/main/AndroidManifest.xml").readText()
         assertTrue(manifest.contains("android:allowBackup=\"false\""))
         assertTrue(manifest.contains("android:usesCleartextTraffic=\"false\""))
-        assertFalse(manifest.contains("<uses-permission"))
+        val activePermissionTags = Regex("""<(?:uses-permission|permission)\b[^>]*>""")
+            .findAll(manifest)
+            .map { it.value }
+            .filterNot { it.contains("tools:node=\"remove\"") }
+            .toList()
+        assertEquals(emptyList(), activePermissionTags)
+        assertTrue(manifest.contains("${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"))
         assertFalse(manifest.contains("WebView"))
         assertFalse(manifest.contains("capacitor", ignoreCase = true))
     }

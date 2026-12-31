@@ -2,6 +2,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- androidx.core merges a signature-level permission and uses-permission for
+         dynamic-receiver protection on API < 33. minSdk is 33 and AetherDNS uses
+         the platform receiver flags directly, so remove both to keep M0 free of
+         permissions until M2 adds INTERNET/ACCESS_NETWORK_STATE explicitly. -->
+    <uses-permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
+    <permission
+        android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+        tools:node="remove" />
+
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
