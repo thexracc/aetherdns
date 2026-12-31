@@ -33,15 +33,7 @@ jobs:
             curl -fsSL "$base/$spec" -o "out/$name" || echo "FAILED $spec" > "out/$name.failed"
           done
           {
-            for f in out/*.pom; do echo "=== $f"; python3 - "$f" <<'PY'
-import sys,re
-s=open(sys.argv[1]).read()
-deps=re.findall(r'<dependency>(.*?)</dependency>',s,re.S)
-for d in deps:
-    g=re.search(r'<groupId>([^<]+)',d); a=re.search(r'<artifactId>([^<]+)',d); v=re.search(r'<version>([^<]+)',d); sc=re.search(r'<scope>([^<]+)',d)
-    print((g.group(1) if g else '?'), (a.group(1) if a else '?'), (v.group(1) if v else '?'), (sc.group(1) if sc else ''))
-PY
-            done
+            for f in out/*.pom; do echo "=== $f"; grep -E '<groupId>|<artifactId>|<version>|<scope>' "$f" | sed 's/^[[:space:]]*//' | paste -sd' ' - | sed 's#</groupId>#|#g; s#</artifactId>#|#g; s#</version>#|#g; s#</scope>#|#g'; done
             for f in out/*.aar; do echo "=== $f"; unzip -p "$f" META-INF/com/android/build/gradle/aar-metadata.properties 2>/dev/null || true; echo; done
             for f in out/*.failed; do [ -e "$f" ] && cat "$f"; done
           } > out/summary.txt
