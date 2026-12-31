@@ -246,8 +246,9 @@ class ResolverRepository(
         normalized.forEach { resolver ->
             val key = secretKey(resolver.id)
             oldSecrets[key] = secretStore.get(key)
-            if (resolver.protocol == DnsProtocol.DOH && resolver.dohPath != null) {
-                if (!secretStore.put(key, resolver.dohPath)) {
+            val dohPath = resolver.dohPath
+            if (resolver.protocol == DnsProtocol.DOH && dohPath != null) {
+                if (!secretStore.put(key, dohPath)) {
                     rollbackSecrets(oldSecrets)
                     return@withLock ImportApplyResult.Failure(RepositoryError.SECRET_STORAGE_FAILED)
                 }
