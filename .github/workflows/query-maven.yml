@@ -43,7 +43,7 @@ jobs:
           {
             for f in out/*.pom; do echo "=== $f"; grep -E '<artifactId>|<version>' "$f" | paste - - | sed -n '1,120p'; done
             for f in out/*.aar; do echo "=== $f"; unzip -p "$f" META-INF/com/android/build/gradle/aar-metadata.properties 2>/dev/null || true; echo; done
-            for f in out/*.failed; do cat "$f"; done
+            for f in out/*.failed; do [ -e "$f" ] && cat "$f"; done
           } > out/summary.txt
           cat out/summary.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
