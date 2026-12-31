@@ -174,9 +174,8 @@ class ResolverRepositoryTest {
 
             val beforeFailure = file.readText()
             secrets.failPuts = true
-            val failedEdit = reloaded.saveCustom(customDoh(name = "Changed"))
-            assertIs<SaveResult.Failure>(failedEdit)
-            assertEquals(RepositoryError.SECRET_STORAGE_FAILED, (failedEdit as SaveResult.Failure).error)
+            val failedEdit = assertIs<SaveResult.Failure>(reloaded.saveCustom(customDoh(name = "Changed")))
+            assertEquals(RepositoryError.SECRET_STORAGE_FAILED, failedEdit.error)
             assertEquals(beforeFailure, file.readText())
             assertEquals("Home DoH", reloaded.catalog.value.find("home-doh")?.name)
             secrets.failPuts = false
