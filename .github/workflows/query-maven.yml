@@ -41,7 +41,7 @@ jobs:
             curl -fsSL "$base/$spec" -o "out/$name" || echo "FAILED $spec" > "out/$name.failed"
           done
           {
-            for f in out/*.pom; do echo "=== $f"; grep -E '<artifactId>|<version>' "$f" | paste - - | head -80; done
+            for f in out/*.pom; do echo "=== $f"; grep -E '<artifactId>|<version>' "$f" | paste - - | sed -n '1,120p'; done
             for f in out/*.aar; do echo "=== $f"; unzip -p "$f" META-INF/com/android/build/gradle/aar-metadata.properties 2>/dev/null || true; echo; done
             for f in out/*.failed; do cat "$f"; done
           } > out/summary.txt
