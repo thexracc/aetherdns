@@ -96,7 +96,14 @@ android {
         abortOnError = true
         checkReleaseBuilds = true
         warningsAsErrors = true
-        disable += setOf("GradleDependency", "AndroidGradlePluginVersion")
+        // O-7 fixes targetSdk at 36 and the A22 is arm64-only. Dependency
+        // versions are pinned by T-1 and validated by CI, not bumped by lint.
+        disable += setOf(
+            "GradleDependency",
+            "AndroidGradlePluginVersion",
+            "OldTargetApi",
+            "ChromeOsAbiSupport",
+        )
     }
 
     buildFeatures {
