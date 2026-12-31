@@ -210,7 +210,7 @@ Additional security tests: import deep-nesting/oversized fields, DoH oversized r
 ## 9. Build and release verification (L6, CI-only)
 
 - `scripts/verify-native-alignment.sh`: `llvm-readelf -l` asserts `LOAD` alignment `0x4000` for the arm64 `.so`.
-- Release APK: `apksigner verify --verbose --print-certs` matches `AETHERDNS_CERT_SHA256`; `zipalign -c -P 16 -v 4`; `aapt2 dump badging` versionName/versionCode match tag and formula; APK contains only `lib/arm64-v8a/libaetherdns_core.so`; no debuggable flag; manifest matches allow-list (permissions/services/receivers); `allowBackup=false`; `usesCleartextTraffic=false`.
+- Release APK: `apksigner verify --verbose --print-certs` matches `AETHERDNS_CERT_SHA256`; `zipalign -c -P 16 -v 4`; `aapt2 dump badging` versionName/versionCode match tag and formula; APK contains only the approved arm64-v8a native libraries (`libaetherdns_core.so`, `libandroidx.graphics.path.so`, `libdatastore_shared_counter.so`); no debuggable flag; manifest matches allow-list (permissions/services/receivers); `allowBackup=false`; `usesCleartextTraffic=false`.
 - `SHA256SUMS` validates each release asset; `release-manifest.json` contains expected fields; checksums published with the Release. No SBOM/AAB/Play artifact is required.
 - Debug APK in CI: build + lint + unit tests; artifact uploaded; no emulator install/launch smoke (O-12).
 - Dependency gates: lockfiles present; wrapper checksum; pinned action commit SHAs (script or actionlint/zizmor check); no third-party Maven mirror (grep/allow-list check); optional `cargo-deny`/`cargo-audit` and Gradle verification metadata if cheap; license check for bundled dependencies/assets and attribution for any reused reference text/data.

@@ -122,7 +122,7 @@ done
 echo "OK: manifest backup/cleartext/debug and M0 allow-list checks passed"
 
 lib_entries="$(unzip -Z1 "$apk" | grep '^lib/' | sort || true)"
-expected_libs=$'lib/arm64-v8a/libaetherdns_core.so\nlib/arm64-v8a/libandroidx.graphics.path.so'
+expected_libs=$'lib/arm64-v8a/libaetherdns_core.so\nlib/arm64-v8a/libandroidx.graphics.path.so\nlib/arm64-v8a/libdatastore_shared_counter.so'
 if [[ "$lib_entries" != "$expected_libs" ]]; then
     echo "error: unexpected native libraries in APK" >&2
     echo "expected:" >&2
