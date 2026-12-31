@@ -20,7 +20,8 @@ const VALID_CONFIG: &str = r#"{
   "fallbacks": []
 }"#;
 
-const BAD_CONFIG: &str = r#"{"schema":1,"primary":{"id":"bad","protocol":"PLAIN_UDP","addresses":["127.0.0.1"]}}"#;
+const BAD_CONFIG: &str =
+    r#"{"schema":1,"primary":{"id":"bad","protocol":"PLAIN_UDP","addresses":["127.0.0.1"]}}"#;
 
 fn null_callbacks() -> AetherCallbacks {
     AetherCallbacks {
@@ -86,7 +87,10 @@ fn bad_config_returns_invalid_config_message() {
         message.starts_with("INVALID_CONFIG:"),
         "unexpected message: {message}"
     );
-    assert!(message.contains("127.0.0.1"), "missing address context: {message}");
+    assert!(
+        message.contains("127.0.0.1"),
+        "missing address context: {message}"
+    );
 }
 
 #[test]
@@ -101,10 +105,12 @@ fn null_and_malformed_inputs_are_rejected_without_crashing() {
         )
     };
     assert!(engine.is_null());
-    assert!(unsafe { CStr::from_ptr(err.as_ptr()) }
-        .to_str()
-        .unwrap()
-        .starts_with("INVALID_CONFIG:"));
+    assert!(
+        unsafe { CStr::from_ptr(err.as_ptr()) }
+            .to_str()
+            .unwrap()
+            .starts_with("INVALID_CONFIG:")
+    );
 
     let invalid_utf8 = [0xff_u8 as c_char, 0];
     let engine = unsafe {
@@ -134,20 +140,17 @@ fn null_and_malformed_inputs_are_rejected_without_crashing() {
 #[test]
 fn start_stub_reports_unsupported_and_never_closes_tun_fd() {
     let config = CString::new(VALID_CONFIG).unwrap();
-    let engine = unsafe {
-        aether_engine_new(
-            config.as_ptr(),
-            null_callbacks(),
-            std::ptr::null_mut(),
-            0,
-        )
-    };
+    let engine =
+        unsafe { aether_engine_new(config.as_ptr(), null_callbacks(), std::ptr::null_mut(), 0) };
     assert!(!engine.is_null());
 
     let code = unsafe { aether_engine_start(engine, 0) };
     assert_eq!(code, aetherdns_core::resolver::result::UNSUPPORTED);
     let error = take_string(unsafe { aether_engine_last_error(engine) });
-    assert!(error.starts_with("UNSUPPORTED:"), "unexpected error: {error}");
+    assert!(
+        error.starts_with("UNSUPPORTED:"),
+        "unexpected error: {error}"
+    );
 
     let code = unsafe { aether_engine_start(engine, -1) };
     assert_eq!(code, aetherdns_core::resolver::result::TUN_IO);

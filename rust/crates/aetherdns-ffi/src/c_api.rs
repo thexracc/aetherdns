@@ -17,8 +17,7 @@ pub type ProtectSocketFn = unsafe extern "C" fn(*mut c_void, c_int) -> bool;
 pub type OnStateFn = unsafe extern "C" fn(*mut c_void, c_int);
 /// Callback for short log events (level, event code <= 48 chars, message <=
 /// 512 bytes).
-pub type OnLogFn =
-    unsafe extern "C" fn(*mut c_void, c_int, *const c_char, *const c_char);
+pub type OnLogFn = unsafe extern "C" fn(*mut c_void, c_int, *const c_char, *const c_char);
 
 /// C callback table passed to [`aether_engine_new`].
 #[repr(C)]
@@ -133,8 +132,7 @@ impl EngineHandle {
                 let ctx = cb.ctx;
                 // SAFETY: callback table is valid until destroy; failures are
                 // treated as `false` per the socket-protection contract.
-                catch_unwind(AssertUnwindSafe(|| unsafe { callback(ctx, fd) }))
-                    .unwrap_or(false)
+                catch_unwind(AssertUnwindSafe(|| unsafe { callback(ctx, fd) })).unwrap_or(false)
             }
             #[cfg(target_os = "android")]
             CallbackSink::Jni(callbacks) => callbacks.protect_socket(fd),
@@ -248,7 +246,9 @@ pub(crate) fn destroy_engine(id: u64) -> bool {
     if let Some(handle) = removed {
         // Dropping the final Arc releases callback references; stop any future
         // callbacks by marking the state Stopped first.
-        handle.state.store(EngineState::Stopped as i32, Ordering::SeqCst);
+        handle
+            .state
+            .store(EngineState::Stopped as i32, Ordering::SeqCst);
         drop(handle);
         true
     } else {
@@ -284,10 +284,15 @@ pub(crate) fn start_engine(id: u64, tun_fd: i32) -> i32 {
 pub(crate) fn stop_engine(id: u64) {
     if let Some(handle) = lookup(id) {
         let state = handle.current_state();
-        if matches!(state, EngineState::Ready | EngineState::Degraded | EngineState::Starting) {
+        if matches!(
+            state,
+            EngineState::Ready | EngineState::Degraded | EngineState::Starting
+        ) {
             handle.set_state(EngineState::Stopped);
         } else if state != EngineState::Stopped {
-            handle.state.store(EngineState::Stopped as i32, Ordering::SeqCst);
+            handle
+                .state
+                .store(EngineState::Stopped as i32, Ordering::SeqCst);
         }
     }
 }

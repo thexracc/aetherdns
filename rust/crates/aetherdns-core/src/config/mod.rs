@@ -301,10 +301,7 @@ fn validate_host(path: &str, host: Option<&str>) -> Result<(), ConfigError> {
         return Ok(());
     }
     if host.starts_with('.') || host.ends_with('.') {
-        return Err(ConfigError::new(
-            format!("{path}.host"),
-            "invalid hostname",
-        ));
+        return Err(ConfigError::new(format!("{path}.host"), "invalid hostname"));
     }
     for label in host.split('.') {
         if label.is_empty()
@@ -354,7 +351,10 @@ fn validate_doh_path(path: &str, doh_path: Option<&str>) -> Result<(), ConfigErr
 
 fn validate_address(path: &str, address: IpAddr, local_resolver: bool) -> Result<(), ConfigError> {
     if address.is_unspecified() || address.is_multicast() {
-        return Err(ConfigError::new(path, "address is not a unicast host address"));
+        return Err(ConfigError::new(
+            path,
+            "address is not a unicast host address",
+        ));
     }
     match address {
         IpAddr::V4(v4) => {
@@ -427,7 +427,8 @@ mod tests {
 
     #[test]
     fn defaults_ipv6_and_fallbacks() {
-        let json = r#"{"schema":1,"primary":{"id":"udp","protocol":"PLAIN_UDP","addresses":["9.9.9.9"]}}"#;
+        let json =
+            r#"{"schema":1,"primary":{"id":"udp","protocol":"PLAIN_UDP","addresses":["9.9.9.9"]}}"#;
         let config = EngineConfig::parse(json).expect("defaults");
         assert!(config.ipv6);
         assert!(config.fallbacks.is_empty());
@@ -443,7 +444,8 @@ mod tests {
 
     #[test]
     fn rejects_wrong_schema() {
-        let json = r#"{"schema":2,"primary":{"id":"udp","protocol":"PLAIN_UDP","addresses":["9.9.9.9"]}}"#;
+        let json =
+            r#"{"schema":2,"primary":{"id":"udp","protocol":"PLAIN_UDP","addresses":["9.9.9.9"]}}"#;
         let err = EngineConfig::parse(json).unwrap_err();
         assert_eq!(err.path, "schema");
     }
@@ -520,14 +522,16 @@ mod tests {
         let udp_with_host = r#"{"schema":1,"primary":{"id":"p","protocol":"PLAIN_UDP","host":"example.com","addresses":["1.1.1.1"]}}"#;
         assert!(EngineConfig::parse(udp_with_host).is_err());
 
-        let dot_without_host = r#"{"schema":1,"primary":{"id":"p","protocol":"DOT","addresses":["1.1.1.1"]}}"#;
+        let dot_without_host =
+            r#"{"schema":1,"primary":{"id":"p","protocol":"DOT","addresses":["1.1.1.1"]}}"#;
         assert!(EngineConfig::parse(dot_without_host).is_err());
 
         let dot = r#"{"schema":1,"primary":{"id":"p","protocol":"DOT","host":"one.one.one.one","addresses":["1.1.1.1"]}}"#;
         let config = EngineConfig::parse(dot).expect("dot valid");
         assert_eq!(config.primary.effective_port(), 853);
 
-        let dot_ip_literal = r#"{"schema":1,"primary":{"id":"p","protocol":"DOT","host":"1.1.1.1"}}"#;
+        let dot_ip_literal =
+            r#"{"schema":1,"primary":{"id":"p","protocol":"DOT","host":"1.1.1.1"}}"#;
         EngineConfig::parse(dot_ip_literal).expect("host IP literal supplies address");
 
         let doh_bad_path = r#"{"schema":1,"primary":{"id":"p","protocol":"DOH","host":"example.com","dohPath":"dns-query","addresses":["1.1.1.1"]}}"#;

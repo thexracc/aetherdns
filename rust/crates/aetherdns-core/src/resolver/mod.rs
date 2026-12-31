@@ -239,7 +239,8 @@ pub const SUPPORTED_PROTOCOLS: [DnsProtocol; 3] =
 mod tests {
     use super::*;
 
-    const CONFIG: &str = r#"{"schema":1,"primary":{"id":"udp","protocol":"PLAIN_UDP","addresses":["9.9.9.9"]}}"#;
+    const CONFIG: &str =
+        r#"{"schema":1,"primary":{"id":"udp","protocol":"PLAIN_UDP","addresses":["9.9.9.9"]}}"#;
 
     #[test]
     fn result_codes_are_frozen() {
@@ -292,6 +293,10 @@ mod tests {
     #[test]
     fn stats_roundtrip_is_valid_json_and_protocols_exist() {
         assert_eq!(SUPPORTED_PROTOCOLS.len(), 3);
-        assert!(serde_json::to_string(&DnsProtocol::Doh).unwrap().contains("DOH"));
+        assert!(
+            serde_json::to_string(&DnsProtocol::Doh)
+                .unwrap()
+                .contains("DOH")
+        );
     }
 }

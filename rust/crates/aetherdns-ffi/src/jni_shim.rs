@@ -10,7 +10,7 @@ use aetherdns_core::resolver::result;
 use jni::errors::ThrowRuntimeExAndDefault;
 use jni::objects::{Global, JObject, JString};
 use jni::sys::{jint, jlong};
-use jni::{EnvUnowned, JavaVM, JValue, jni_sig, jni_str};
+use jni::{EnvUnowned, JValue, JavaVM, jni_sig, jni_str};
 
 use crate::c_api::{
     CallbackSink, create_engine, destroy_engine, last_create_error, lookup, network_changed,
@@ -128,10 +128,10 @@ pub extern "system" fn Java_app_aetherdns_native_NativeBridge_nativeStart<'local
 ) -> jint {
     unowned_env
         .with_env(|_env| -> jni::errors::Result<jint> {
-            Ok(catch_unwind(AssertUnwindSafe(|| {
-                start_engine(handle as u64, tun_fd)
-            }))
-            .unwrap_or(result::PANIC))
+            Ok(
+                catch_unwind(AssertUnwindSafe(|| start_engine(handle as u64, tun_fd)))
+                    .unwrap_or(result::PANIC),
+            )
         })
         .resolve::<ThrowRuntimeExAndDefault>()
 }
