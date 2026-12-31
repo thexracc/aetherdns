@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherdns.invalid/contracts/config-schema-1.json",
+  "title": "AetherDNS engine config v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "primary"],
+  "properties": {
+    "schema": { "const": 1 },
+    "ipv6": { "type": "boolean", "default": true },
+    "primary": { "$ref": "#/$defs/resolver" },
+    "fallbacks": {
+      "type": "array",
+      "default": [],
+      "maxItems": 4,
+      "items": { "$ref": "#/$defs/resolver" }
+    }
+  },
+  "$defs": {
+    "resolver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "protocol"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9._-]{1,64}$" },
+        "protocol": { "enum": ["PLAIN_UDP", "DOT", "DOH"] },
+        "host": { "type": "string" },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "dohPath": { "type": "string", "maxLength": 2048 },
+        "addresses": {
+          "type": "array",
+          "default": [],
+          "maxItems": 8,
+          "items": { "type": "string" }
+        },
+        "localResolver": { "type": "boolean", "default": false }
+      }
+    }
+  }
+}

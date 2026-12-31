@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AetherDNS</string>
+    <string name="hello">سلام AetherDNS</string>
+    <string name="vpn_not_implemented_note">مسیر دادهٔ VPN هنوز پیاده‌سازی نشده است. این پوستهٔ M0 به هیچ سرور تفکیکی متصل نمی‌شود.</string>
+    <string name="version_label">نسخهٔ %1$s</string>
+    <string name="native_smoke_label">آزمون FFI بومی: %1$s</string>
+    <string name="native_smoke_running">در حال اجرا…</string>
+</resources>

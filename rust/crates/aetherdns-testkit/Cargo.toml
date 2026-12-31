@@ -1,0 +1,13 @@
+[package]
+name = "aetherdns-testkit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Dev-only fixtures and test helpers for AetherDNS"
+
+[dependencies]
+aetherdns-core = { path = "../aetherdns-core" }
+
+[lints]
+workspace = true

@@ -1,0 +1,388 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing release tag to publish (for example v0.0.1-rc1)
+        required: true
+        type: string
+      prerelease:
+        description: Mark the GitHub Release as a prerelease
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx2g
+
+jobs:
+  validate:
+    name: Validate tag and version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      version_name: ${{ steps.version.outputs.version_name }}
+      version_code: ${{ steps.version.outputs.version_code }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      commit: ${{ steps.version.outputs.commit }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate tag, ancestry, SemVer, versionCode
+        id: version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+          INPUT_PRERELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.prerelease || false }}
+        run: |
+          set -euo pipefail
+          tag="$REQUESTED_TAG"
+          if [[ ! "$tag" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "error: tag '$tag' is not a valid vMAJOR.MINOR.PATCH[-prerelease] tag" >&2
+            exit 1
+          fi
+
+          maj="${BASH_REMATCH[1]}"
+          min="${BASH_REMATCH[2]}"
+          pat="${BASH_REMATCH[3]}"
+          suffix="${BASH_REMATCH[4]:-}"
+          version_name="${tag#v}"
+          version_code=$((10#$maj * 10000 + 10#$min * 100 + 10#$pat))
+
+          git fetch --force --tags origin >/dev/null 2>&1 || true
+          commit="$(git rev-parse -q --verify "refs/tags/${tag}^{commit}")" || {
+            echo "error: tag '${tag}' does not exist in the repository" >&2
+            exit 1
+          }
+          git fetch --no-tags origin "+refs/heads/main:refs/remotes/origin/main"
+          if ! git merge-base --is-ancestor "$commit" refs/remotes/origin/main; then
+            echo "error: commit ${commit} for tag '${tag}' is not on main" >&2
+            exit 1
+          fi
+
+          prerelease="false"
+          if [[ -n "$suffix" ]]; then
+            prerelease="true"
+          fi
+          if [[ "${INPUT_PRERELEASE:-false}" == "true" ]]; then
+            prerelease="true"
+          fi
+
+          last_code=0
+          listed_tags="$(gh release list --repo "${GITHUB_REPOSITORY}" --limit 100 --json tagName --jq '.[].tagName' 2>/dev/null || true)"
+          while IFS= read -r existing; do
+            [[ -z "$existing" ]] && continue
+            if [[ "$existing" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+) ]]; then
+              code=$((10#${BASH_REMATCH[1]} * 10000 + 10#${BASH_REMATCH[2]} * 100 + 10#${BASH_REMATCH[3]}))
+              if (( code > last_code )); then
+                last_code=$code
+              fi
+            fi
+          done <<< "$listed_tags"
+          if (( version_code <= last_code )); then
+            echo "error: versionCode ${version_code} for ${tag} is not greater than last published versionCode ${last_code}" >&2
+            exit 1
+          fi
+
+          {
+            echo "version=${tag}"
+            echo "version_name=${version_name}"
+            echo "version_code=${version_code}"
+            echo "prerelease=${prerelease}"
+            echo "commit=${commit}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Validated ${tag}: versionName=${version_name}, versionCode=${version_code}, prerelease=${prerelease}, commit=${commit}"
+
+  ci:
+    name: Reuse CI checks
+    needs: validate
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  sign-and-verify:
+    name: Build, sign, and verify release APK
+    needs: [validate, ci]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: release
+    permissions:
+      contents: read
+      actions: read
+    env:
+      VERSION: ${{ needs.validate.outputs.version }}
+      VERSION_NAME: ${{ needs.validate.outputs.version_name }}
+      VERSION_CODE: ${{ needs.validate.outputs.version_code }}
+      COMMIT: ${{ needs.validate.outputs.commit }}
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      ANDROID_HOME: /usr/local/lib/android/sdk
+    steps:
+      - name: Checkout validated release commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.validate.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install pinned Android SDK 36, build-tools 36.0.0, NDK 28.2.13676358
+        run: |
+          set -euo pipefail
+          SDK="$ANDROID_SDK_ROOT"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK/build-tools/36.0.0" >> "$GITHUB_PATH"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+          test -d "$SDK/platforms/android-36" || { echo "error: Android SDK platform 36 unavailable (no 35 fallback)" >&2; exit 1; }
+          test -x "$SDK/build-tools/36.0.0/aapt2" || { echo "error: build-tools 36.0.0 unavailable" >&2; exit 1; }
+          test -d "$SDK/ndk/28.2.13676358" || { echo "error: NDK 28.2.13676358 unavailable" >&2; exit 1; }
+          echo "ANDROID_NDK_HOME=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - name: Install pinned Rust toolchain and Android target
+        working-directory: rust
+        run: |
+          set -euo pipefail
+          rustup show
+          rustup target add aarch64-linux-android
+
+      - name: Install cargo-ndk 4.1.2
+        run: |
+          set -euo pipefail
+          if ! cargo ndk --version 2>/dev/null | grep -q '4\.1\.2'; then
+            cargo install cargo-ndk --version 4.1.2 --locked --force
+          fi
+          cargo ndk --version
+
+      - name: Build arm64-v8a native library
+        run: |
+          set -euo pipefail
+          AETHERDNS_SYMBOLS_OUT="$PWD/dist/native-symbols" bash scripts/build-native.sh
+          bash scripts/verify-native-alignment.sh
+
+      - name: Validate signing environment (fails closed when secrets are absent/empty/unequal)
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          AETHERDNS_CERT_SHA256: ${{ vars.AETHERDNS_CERT_SHA256 }}
+        run: bash scripts/validate-signing-env.sh
+
+      - name: Decode release keystore into RUNNER_TEMP
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keystore="$RUNNER_TEMP/aetherdns-release.p12"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$keystore"
+          chmod 600 "$keystore"
+          test -s "$keystore"
+          keytool -list -keystore "$keystore" -storetype PKCS12 \
+            -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" >/dev/null
+          echo "Decoded and verified temporary release keystore."
+
+      - name: Build signed release APK
+        working-directory: android
+        env:
+          AETHERDNS_KEYSTORE_PATH: ${{ runner.temp }}/aetherdns-release.p12
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --stacktrace \
+            -Paetherdns.versionName="$VERSION_NAME" \
+            -Paetherdns.versionCode="$VERSION_CODE" \
+            assembleRelease
+          test -f app/build/outputs/apk/release/app-release.apk
+
+      - name: Verify signed APK (fingerprint, zipalign, manifest, ABI)
+        env:
+          AETHERDNS_CERT_SHA256: ${{ vars.AETHERDNS_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          SDK="$ANDROID_SDK_ROOT"
+          export PATH="$SDK/build-tools/36.0.0:$PATH"
+          mkdir -p dist
+          apk="dist/aetherdns-${VERSION_NAME}-arm64-v8a.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "$apk"
+          bash scripts/verify-release-apk.sh "$apk" "$VERSION_NAME" "$VERSION_CODE"
+
+          tmpdir="$(mktemp -d)"
+          unzip -p "$apk" lib/arm64-v8a/libaetherdns_core.so > "$tmpdir/libaetherdns_core.so"
+          bash scripts/verify-native-alignment.sh "$tmpdir/libaetherdns_core.so"
+          rm -rf "$tmpdir"
+
+      - name: Generate checksums and release manifest
+        env:
+          AETHERDNS_CERT_SHA256: ${{ vars.AETHERDNS_CERT_SHA256 }}
+          WORKFLOW_RUN_ID: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          apk_name="aetherdns-${VERSION_NAME}-arm64-v8a.apk"
+          (cd dist && sha256sum "$apk_name" > SHA256SUMS)
+
+          rustc_version="$(rustc --version)"
+          cargo_ndk_version="$(cargo ndk --version)"
+          jdk_version="$(java -version 2>&1 | head -1)"
+          gradle_version="$(cd android && ./gradlew --version 2>/dev/null | awk '/^Gradle /{print $2; exit}')"
+          agp_version="$(grep -E '^agp = ' android/gradle/libs.versions.toml | sed -E 's/.*"([^"]+)".*/\1/')"
+          kotlin_version="$(grep -E '^kotlin = ' android/gradle/libs.versions.toml | sed -E 's/.*"([^"]+)".*/\1/')"
+          compose_bom_version="$(grep -E '^composeBom = ' android/gradle/libs.versions.toml | sed -E 's/.*"([^"]+)".*/\1/')"
+          runner_image="${ImageOS:-ubuntu-24.04}-${ImageVersion:-unknown}"
+          cert_sha="$(printf '%s' "$AETHERDNS_CERT_SHA256" | tr '[:upper:]' '[:lower:]' | tr -d ':[:space:]')"
+
+          export RUSTC_VERSION="$rustc_version" CARGO_NDK_VERSION="$cargo_ndk_version" \
+            JDK_VERSION="$jdk_version" GRADLE_VERSION="$gradle_version" \
+            AGP_VERSION="$agp_version" KOTLIN_VERSION="$kotlin_version" \
+            COMPOSE_BOM_VERSION="$compose_bom_version" RUNNER_IMAGE="$runner_image" \
+            CERT_SHA256="$cert_sha"
+          python3 - <<'PY'
+          import json
+          import os
+
+          manifest = {
+              "tag": os.environ["VERSION"],
+              "commit": os.environ["COMMIT"],
+              "versionName": os.environ["VERSION_NAME"],
+              "versionCode": int(os.environ["VERSION_CODE"]),
+              "rustc": os.environ["RUSTC_VERSION"],
+              "cargoNdk": os.environ["CARGO_NDK_VERSION"],
+              "ndk": "28.2.13676358",
+              "jdk": os.environ["JDK_VERSION"],
+              "gradle": os.environ["GRADLE_VERSION"],
+              "agp": os.environ["AGP_VERSION"],
+              "kotlin": os.environ["KOTLIN_VERSION"],
+              "composeBom": os.environ["COMPOSE_BOM_VERSION"],
+              "runnerImage": os.environ["RUNNER_IMAGE"],
+              "workflowRunId": os.environ["WORKFLOW_RUN_ID"],
+              "certSha256": os.environ["CERT_SHA256"],
+          }
+          with open("dist/release-manifest.json", "w", encoding="utf-8") as handle:
+              json.dump(manifest, handle, indent=2)
+              handle.write("\n")
+          PY
+          test -s dist/release-manifest.json
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-artifacts
+          path: |
+            dist/aetherdns-${{ needs.validate.outputs.version_name }}-arm64-v8a.apk
+            dist/SHA256SUMS
+            dist/release-manifest.json
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload unstripped symbols and R8 mapping (not public release assets)
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-debug-symbols
+          path: |
+            dist/native-symbols/arm64-v8a/libaetherdns_core.so
+            android/app/build/outputs/mapping/release/mapping.txt
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Delete temporary keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/aetherdns-release.p12"
+
+  publish:
+    name: Publish GitHub Release
+    needs: [validate, sign-and-verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.validate.outputs.version }}
+      VERSION_NAME: ${{ needs.validate.outputs.version_name }}
+      PRERELEASE: ${{ needs.validate.outputs.prerelease }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.validate.outputs.commit }}
+          persist-credentials: false
+
+      - name: Download release artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-artifacts
+          path: dist
+
+      - name: Verify downloaded checksums and manifest
+        run: |
+          set -euo pipefail
+          (cd dist && sha256sum -c SHA256SUMS)
+          test -f "dist/aetherdns-${VERSION_NAME}-arm64-v8a.apk"
+          test -f dist/release-manifest.json
+          python3 - <<'PY'
+          import json
+          import os
+          with open("dist/release-manifest.json", encoding="utf-8") as handle:
+              manifest = json.load(handle)
+          assert manifest["tag"] == os.environ["VERSION"]
+          assert manifest["versionName"] == os.environ["VERSION_NAME"]
+          assert len(manifest["certSha256"]) == 64
+          PY
+
+      - name: Publish GitHub Release
+        run: |
+          set -euo pipefail
+          assets=(
+            "dist/aetherdns-${VERSION_NAME}-arm64-v8a.apk"
+            "dist/SHA256SUMS"
+            "dist/release-manifest.json"
+          )
+          args=(
+            release create "$VERSION"
+            "${assets[@]}"
+            --repo "$GITHUB_REPOSITORY"
+            --title "AetherDNS $VERSION"
+            --verify-tag
+          )
+          if [[ "$PRERELEASE" == "true" ]]; then
+            args+=(--prerelease)
+          fi
+          notes_file="docs/releases/${VERSION}.md"
+          if [[ -f "$notes_file" ]]; then
+            args+=(--notes-file "$notes_file")
+          else
+            args+=(--generate-notes)
+          fi
+          gh "${args[@]}"

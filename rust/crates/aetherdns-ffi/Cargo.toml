@@ -1,0 +1,19 @@
+[package]
+name = "aetherdns-ffi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "C ABI and thin JNI shim for the AetherDNS Rust core"
+
+[lib]
+name = "aetherdns_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+aetherdns-core = { path = "../aetherdns-core" }
+serde_json.workspace = true
+jni.workspace = true
+
+[lints]
+workspace = true

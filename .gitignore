@@ -1,0 +1,37 @@
+# Local / secrets — never commit signing material
+local.properties
+*.jks
+*.p12
+*.keystore
+*.b64
+keystore.properties
+signing.properties
+*.pem
+*.key
+
+# Android / Gradle
+.gradle/
+**/build/
+android/app/src/main/jniLibs/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Rust
+rust/target/
+**/*.rs.bk
+
+# Kotlin/Gradle session data and release staging
+.kotlin/
+dist/
+
+# Editor / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store

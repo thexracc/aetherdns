@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AetherDNS</string>
+    <string name="hello">Hello AetherDNS</string>
+    <string name="vpn_not_implemented_note">The VPN data path is not implemented yet. This M0 shell does not connect to any resolver.</string>
+    <string name="version_label">Version %1$s</string>
+    <string name="native_smoke_label">Native FFI smoke: %1$s</string>
+    <string name="native_smoke_running">running…</string>
+</resources>

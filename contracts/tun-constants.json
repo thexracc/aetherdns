@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "localIpv4": "10.111.222.1",
+  "virtualDnsIpv4": "10.111.222.3",
+  "routeIpv4": "10.111.222.3/32",
+  "localIpv6": "fd00::2",
+  "virtualDnsIpv6": "fd00::3",
+  "routeIpv6": "fd00::3/128",
+  "mtu": 1500,
+  "clientIpv4MaxReplyPayloadBytes": 1472,
+  "clientIpv6MaxReplyPayloadBytes": 1452,
+  "dnsPort": 53
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aetherdns.invalid/contracts/stats-schema-1.json",
+  "title": "AetherDNS engine stats v1",
+  "type": "object",
+  "required": ["schema", "engineVersion", "state"],
+  "properties": {
+    "schema": { "const": 1 },
+    "engineVersion": { "type": "string" },
+    "state": { "enum": ["CREATED", "STARTING", "READY", "DEGRADED", "STOPPED", "FATAL"] },
+    "uptimeMs": { "type": "integer", "minimum": 0 },
+    "queries": { "type": "integer", "minimum": 0 },
+    "cacheHits": { "type": "integer", "minimum": 0 },
+    "cacheMisses": { "type": "integer", "minimum": 0 },
+    "coalesced": { "type": "integer", "minimum": 0 },
+    "upstreamAttempts": { "type": "integer", "minimum": 0 },
+    "timeouts": { "type": "integer", "minimum": 0 },
+    "upstreamErrors": { "type": "integer", "minimum": 0 },
+    "tlsFailures": { "type": "integer", "minimum": 0 },
+    "protectFailures": { "type": "integer", "minimum": 0 },
+    "resourceExhausted": { "type": "integer", "minimum": 0 },
+    "truncatedClient": { "type": "integer", "minimum": 0 },
+    "drops": {
+      "type": "object",
+      "properties": {
+        "ipMalformed": { "type": "integer", "minimum": 0 },
+        "ipFragment": { "type": "integer", "minimum": 0 },
+        "nonUdp": { "type": "integer", "minimum": 0 },
+        "nonDns": { "type": "integer", "minimum": 0 },
+        "backpressure": { "type": "integer", "minimum": 0 },
+        "dnsMalformed": { "type": "integer", "minimum": 0 },
+        "unexpectedDestination": { "type": "integer", "minimum": 0 },
+        "ipFamilyDisabled": { "type": "integer", "minimum": 0 },
+        "oversizeUdp": { "type": "integer", "minimum": 0 },
+        "clientTcpUnsupported": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "cache": {
+      "type": "object",
+      "properties": {
+        "entries": { "type": "integer", "minimum": 0 },
+        "bytes": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "queue": {
+      "type": "object",
+      "properties": {
+        "in": { "type": "integer", "minimum": 0 },
+        "out": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "resolvers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "protocol": { "enum": ["PLAIN_UDP", "DOT", "DOH"] },
+          "latencyMsP50": { "type": ["integer", "null"], "minimum": 0 },
+          "failures": { "type": "integer", "minimum": 0 },
+          "lastError": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "rcode": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "aetherdns-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Pure Rust contracts and engine core for AetherDNS (no unsafe, no Android/JNI)"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

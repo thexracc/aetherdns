@@ -1,0 +1,211 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx2g
+
+jobs:
+  rust-checks:
+    name: Rust fmt, clippy, tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned Rust toolchain and components
+        working-directory: rust
+        run: |
+          set -euo pipefail
+          rustup show
+          rustup target add aarch64-linux-android
+          rustup component add rustfmt clippy
+
+      - name: Rust format check
+        working-directory: rust
+        run: cargo fmt --all -- --check
+
+      - name: Rust clippy (warnings as errors)
+        working-directory: rust
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Rust tests
+        working-directory: rust
+        run: cargo test --workspace --locked
+
+      - name: Signing preflight self-tests
+        run: bash scripts/test-signing-guards.sh
+
+  native-android:
+    name: arm64 native build and 16 KB alignment
+    needs: rust-checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      ANDROID_HOME: /usr/local/lib/android/sdk
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned Android SDK 36, build-tools 36.0.0, NDK 28.2.13676358
+        run: |
+          set -euo pipefail
+          SDK="$ANDROID_SDK_ROOT"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK/build-tools/36.0.0" >> "$GITHUB_PATH"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+          test -d "$SDK/platforms/android-36" || { echo "error: Android SDK platform 36 unavailable (no 35 fallback)" >&2; exit 1; }
+          test -x "$SDK/build-tools/36.0.0/aapt2" || { echo "error: build-tools 36.0.0 unavailable" >&2; exit 1; }
+          test -d "$SDK/ndk/28.2.13676358" || { echo "error: NDK 28.2.13676358 unavailable" >&2; exit 1; }
+          echo "ANDROID_NDK_HOME=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$SDK/ndk/28.2.13676358" >> "$GITHUB_ENV"
+
+      - name: Install pinned Rust toolchain and Android target
+        working-directory: rust
+        run: |
+          set -euo pipefail
+          rustup show
+          rustup target add aarch64-linux-android
+
+      - name: Install cargo-ndk 4.1.2
+        run: |
+          set -euo pipefail
+          if ! cargo ndk --version 2>/dev/null | grep -q '4\.1\.2'; then
+            cargo install cargo-ndk --version 4.1.2 --locked --force
+          fi
+          cargo ndk --version
+
+      - name: Build arm64-v8a native library
+        run: |
+          set -euo pipefail
+          AETHERDNS_SYMBOLS_OUT="$PWD/dist/native-symbols" bash scripts/build-native.sh
+
+      - name: Verify 16 KB ELF alignment
+        run: bash scripts/verify-native-alignment.sh
+
+      - name: Upload native libraries
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-libs
+          path: android/app/src/main/jniLibs/arm64-v8a/libaetherdns_core.so
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload unstripped symbols
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-symbols
+          path: dist/native-symbols/arm64-v8a/libaetherdns_core.so
+          if-no-files-found: error
+          retention-days: 90
+
+  android-build:
+    name: Gradle lint, unit tests, debug APK
+    needs: native-android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_NDK_HOME: /usr/local/lib/android/sdk/ndk/28.2.13676358
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download native libraries
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: native-libs
+          path: android/app/src/main/jniLibs/arm64-v8a
+
+      - name: Verify native library filename
+        run: test -f android/app/src/main/jniLibs/arm64-v8a/libaetherdns_core.so
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install pinned Android SDK 36, build-tools 36.0.0, NDK 28.2.13676358
+        run: |
+          set -euo pipefail
+          SDK="$ANDROID_SDK_ROOT"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK/build-tools/36.0.0" >> "$GITHUB_PATH"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+          test -d "$SDK/platforms/android-36" || { echo "error: Android SDK platform 36 unavailable (no 35 fallback)" >&2; exit 1; }
+          test -x "$SDK/build-tools/36.0.0/aapt2" || { echo "error: build-tools 36.0.0 unavailable" >&2; exit 1; }
+
+      - name: Cache Gradle user home
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Gradle lint, unit tests, debug APK
+        working-directory: android
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --stacktrace \
+            -Paetherdns.versionName=0.0.0-dev \
+            -Paetherdns.versionCode=1 \
+            lintDebug testDebugUnitTest assembleDebug
+
+      - name: Collect debug APK
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/aetherdns-debug-arm64-v8a.apk
+          test -f dist/aetherdns-debug-arm64-v8a.apk
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: aetherdns-debug-apk
+          path: dist/aetherdns-debug-arm64-v8a.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload lint and test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-and-lint-reports
+          path: |
+            android/app/build/reports/
+            android/app/build/test-results/
+            android/core/build/reports/
+            android/core/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
