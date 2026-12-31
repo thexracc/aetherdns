@@ -60,6 +60,20 @@ object EngineConfigCodec {
         return validate(config)
     }
 
+    /**
+     * Validates one resolver using the same rules as the engine config schema.
+     * [existingIds] are resolver IDs already used by other entries; a duplicate
+     * yields an error on `primary.id`.
+     */
+    fun validateResolverConfig(
+        resolver: ResolverConfig,
+        ipv6Enabled: Boolean = true,
+        existingIds: Set<String> = emptySet(),
+    ): ConfigValidationResult.Invalid? {
+        val ids = existingIds.toMutableSet()
+        return validateResolver("primary", resolver, ipv6Enabled, ids)
+    }
+
     fun validate(config: EngineConfig): ConfigValidationResult {
         if (config.schema != 1) {
             return ConfigValidationResult.Invalid("schema", "unsupported schema ${config.schema}; expected 1")

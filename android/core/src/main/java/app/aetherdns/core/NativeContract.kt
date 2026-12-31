@@ -70,4 +70,23 @@ object ErrorMapper {
         message.startsWith("PANIC:") -> AetherErrorCode.INTERNAL
         else -> AetherErrorCode.INTERNAL
     }
+
+    fun fromException(error: Throwable): AetherErrorCode = when (error) {
+        is SecurityException -> AetherErrorCode.PERMISSION_DENIED
+        is IllegalArgumentException -> AetherErrorCode.CONFIG_INVALID
+        else -> AetherErrorCode.INTERNAL
+    }
+
+    /**
+     * Redacts userinfo and query values from technical details and bounds the
+     * length. Never pass raw stack traces or user-entered qnames here.
+     */
+    fun sanitizeDetail(detail: String?): String? {
+        if (detail == null) return null
+        var redacted = detail.replace(Regex("(?i)([a-z][a-z0-9+.-]*://)([^/@\\s]+)@"), "$1***@")
+        redacted = redacted.replace(Regex("([?&][^=&\\s]+)=([^&\\s]*)"), "$1=***")
+        redacted = redacted.replace(Regex("[\\r\\n\\t]+"), " ").trim()
+        if (redacted.length > 256) redacted = redacted.take(256)
+        return redacted.takeIf { it.isNotEmpty() }
+    }
 }

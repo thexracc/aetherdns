@@ -1,4 +1,68 @@
 {
   "schema_version": 1,
-  "presets": []
+  "presets": [
+    {
+      "id": "cloudflare-udp",
+      "name": "Cloudflare",
+      "protocol": "PLAIN_UDP",
+      "addresses": ["1.1.1.1", "1.0.0.1"]
+    },
+    {
+      "id": "cloudflare-dot",
+      "name": "Cloudflare",
+      "protocol": "DOT",
+      "host": "one.one.one.one",
+      "addresses": ["1.1.1.1", "1.0.0.1"]
+    },
+    {
+      "id": "cloudflare-doh",
+      "name": "Cloudflare",
+      "protocol": "DOH",
+      "host": "cloudflare-dns.com",
+      "dohPath": "/dns-query",
+      "addresses": ["1.1.1.1", "1.0.0.1"]
+    },
+    {
+      "id": "quad9-udp",
+      "name": "Quad9",
+      "protocol": "PLAIN_UDP",
+      "addresses": ["9.9.9.9", "149.112.112.112"]
+    },
+    {
+      "id": "quad9-dot",
+      "name": "Quad9",
+      "protocol": "DOT",
+      "host": "dns.quad9.net",
+      "addresses": ["9.9.9.9", "149.112.112.112"]
+    },
+    {
+      "id": "quad9-doh",
+      "name": "Quad9",
+      "protocol": "DOH",
+      "host": "dns.quad9.net",
+      "dohPath": "/dns-query",
+      "addresses": ["9.9.9.9", "149.112.112.112"]
+    },
+    {
+      "id": "google-udp",
+      "name": "Google Public DNS",
+      "protocol": "PLAIN_UDP",
+      "addresses": ["8.8.8.8", "8.8.4.4"]
+    },
+    {
+      "id": "google-dot",
+      "name": "Google Public DNS",
+      "protocol": "DOT",
+      "host": "dns.google",
+      "addresses": ["8.8.8.8", "8.8.4.4"]
+    },
+    {
+      "id": "google-doh",
+      "name": "Google Public DNS",
+      "protocol": "DOH",
+      "host": "dns.google",
+      "dohPath": "/dns-query",
+      "addresses": ["8.8.8.8", "8.8.4.4"]
+    }
+  ]
 }
