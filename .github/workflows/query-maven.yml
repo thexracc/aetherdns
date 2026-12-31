@@ -17,31 +17,31 @@ jobs:
           mkdir -p out
           base=https://dl.google.com/dl/android/maven2
           for spec in \
-            androidx/compose/compose-bom/2026.06.01/compose-bom-2026.06.01.pom \
-            androidx/compose/compose-bom/2026.08.00/compose-bom-2026.08.00.pom \
-            androidx/compose/compose-bom/2026.09.00/compose-bom-2026.09.00.pom \
-            androidx/compose/compose-bom/2026.11.01/compose-bom-2026.11.01.pom \
-            androidx/compose/compose-bom/2026.12.00/compose-bom-2026.12.00.pom \
-            androidx/core/core/1.17.0/core-1.17.0.aar \
-            androidx/core/core/1.18.0/core-1.18.0.aar \
-            androidx/core/core/1.19.1/core-1.19.1.aar \
-            androidx/activity/activity/1.12.4/activity-1.12.4.aar \
-            androidx/activity/activity/1.13.1/activity-1.13.1.aar \
-            androidx/lifecycle/lifecycle-runtime-compose-android/2.10.0/lifecycle-runtime-compose-android-2.10.0.aar \
-            androidx/lifecycle/lifecycle-runtime-compose-android/2.11.1/lifecycle-runtime-compose-android-2.11.1.aar \
-            androidx/navigation/navigation-compose-android/2.10.2/navigation-compose-android-2.10.2.aar \
-            androidx/datastore/datastore-preferences-android/1.3.0/datastore-preferences-android-1.3.0.aar \
-            androidx/compose/ui/ui-android/1.10.6/ui-android-1.10.6.aar \
-            androidx/compose/ui/ui-android/1.11.4/ui-android-1.11.4.aar \
-            androidx/compose/ui/ui-android/1.12.1/ui-android-1.12.1.aar \
-            androidx/compose/ui/ui-android/1.13.1/ui-android-1.13.1.aar \
-            androidx/compose/material3/material3-android/1.4.0/material3-android-1.4.0.aar \
-            androidx/compose/material3/material3-android/1.5.0/material3-android-1.5.0.aar; do
+            androidx/activity/activity-compose/1.13.1/activity-compose-1.13.1.pom \
+            androidx/activity/activity-compose/1.12.4/activity-compose-1.12.4.pom \
+            androidx/activity/activity-compose/1.13.1/activity-compose-1.13.1.aar \
+            androidx/activity/activity-compose/1.12.4/activity-compose-1.12.4.aar \
+            androidx/core/core-ktx/1.18.0/core-ktx-1.18.0.aar \
+            androidx/core/core-ktx/1.20.0/core-ktx-1.20.0.aar \
+            androidx/lifecycle/lifecycle-runtime-compose/2.10.0/lifecycle-runtime-compose-2.10.0.pom \
+            androidx/navigation/navigation-compose/2.10.2/navigation-compose-2.10.2.pom \
+            androidx/navigation/navigation-compose-android/2.9.8/navigation-compose-android-2.9.8.aar \
+            androidx/navigation/navigation-compose-android/2.10.0/navigation-compose-android-2.10.0.aar \
+            androidx/navigation/navigation-compose-android/2.10.1/navigation-compose-android-2.10.1.aar \
+            androidx/datastore/datastore-preferences/1.3.0/datastore-preferences-1.3.0.pom; do
             name="$(echo "$spec" | sed 's#/#_#g')"
             curl -fsSL "$base/$spec" -o "out/$name" || echo "FAILED $spec" > "out/$name.failed"
           done
           {
-            for f in out/*.pom; do echo "=== $f"; grep -E '<artifactId>|<version>' "$f" | paste - - | sed -n '1,120p'; done
+            for f in out/*.pom; do echo "=== $f"; python3 - "$f" <<'PY'
+import sys,re
+s=open(sys.argv[1]).read()
+deps=re.findall(r'<dependency>(.*?)</dependency>',s,re.S)
+for d in deps:
+    g=re.search(r'<groupId>([^<]+)',d); a=re.search(r'<artifactId>([^<]+)',d); v=re.search(r'<version>([^<]+)',d); sc=re.search(r'<scope>([^<]+)',d)
+    print((g.group(1) if g else '?'), (a.group(1) if a else '?'), (v.group(1) if v else '?'), (sc.group(1) if sc else ''))
+PY
+            done
             for f in out/*.aar; do echo "=== $f"; unzip -p "$f" META-INF/com/android/build/gradle/aar-metadata.properties 2>/dev/null || true; echo; done
             for f in out/*.failed; do [ -e "$f" ] && cat "$f"; done
           } > out/summary.txt
