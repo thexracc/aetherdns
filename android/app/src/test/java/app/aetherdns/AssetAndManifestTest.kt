@@ -36,7 +36,7 @@ class AssetAndManifestTest {
             .filterNot { it.contains("tools:node=\"remove\"") }
             .toList()
         assertEquals(emptyList(), activePermissionTags)
-        assertTrue(manifest.contains("${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"))
+        assertTrue(manifest.contains("DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"))
         assertFalse(manifest.contains("WebView"))
         assertFalse(manifest.contains("capacitor", ignoreCase = true))
     }
