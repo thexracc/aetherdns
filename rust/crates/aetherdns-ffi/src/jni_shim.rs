@@ -6,7 +6,7 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use aetherdns_core::resolver::result;
+use aetherdns_core_rs::resolver::result;
 use jni::errors::ThrowRuntimeExAndDefault;
 use jni::objects::{Global, JObject, JString};
 use jni::sys::{jint, jlong};

@@ -11,8 +11,12 @@ name = "aetherdns_core"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-aetherdns-core = { path = "../aetherdns-core" }
+# Alias the core crate so the FFI library can export the required
+# `libaetherdns_core.so` artifact name without colliding with the core crate.
+aetherdns_core_rs = { package = "aetherdns-core", path = "../aetherdns-core" }
 serde_json.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
 jni.workspace = true
 
 [lints]

@@ -3,7 +3,7 @@
 
 use std::ffi::{CStr, CString, c_char, c_void};
 
-use aetherdns_ffi::{
+use aetherdns_core::{
     AetherCallbacks, aether_engine_destroy, aether_engine_last_error, aether_engine_new,
     aether_engine_on_network_changed, aether_engine_start, aether_engine_stats_json,
     aether_engine_stop, aether_free_string,
@@ -133,7 +133,7 @@ fn null_and_malformed_inputs_are_rejected_without_crashing() {
     assert!(unsafe { aether_engine_last_error(std::ptr::null_mut()) }.is_null());
     assert_eq!(
         unsafe { aether_engine_start(std::ptr::null_mut(), 0) },
-        aetherdns_core::resolver::result::NOT_RUNNING
+        aetherdns_core::result::NOT_RUNNING
     );
 }
 
@@ -145,7 +145,7 @@ fn start_stub_reports_unsupported_and_never_closes_tun_fd() {
     assert!(!engine.is_null());
 
     let code = unsafe { aether_engine_start(engine, 0) };
-    assert_eq!(code, aetherdns_core::resolver::result::UNSUPPORTED);
+    assert_eq!(code, aetherdns_core::result::UNSUPPORTED);
     let error = take_string(unsafe { aether_engine_last_error(engine) });
     assert!(
         error.starts_with("UNSUPPORTED:"),
@@ -153,7 +153,7 @@ fn start_stub_reports_unsupported_and_never_closes_tun_fd() {
     );
 
     let code = unsafe { aether_engine_start(engine, -1) };
-    assert_eq!(code, aetherdns_core::resolver::result::TUN_IO);
+    assert_eq!(code, aetherdns_core::result::TUN_IO);
 
     unsafe {
         aether_engine_on_network_changed(engine);

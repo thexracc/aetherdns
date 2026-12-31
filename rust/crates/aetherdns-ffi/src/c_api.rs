@@ -7,8 +7,8 @@ use std::ptr;
 use std::sync::atomic::{AtomicI32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use aetherdns_core::config::EngineConfig;
-use aetherdns_core::resolver::{EngineState, EngineStats, result};
+use aetherdns_core_rs::config::EngineConfig;
+use aetherdns_core_rs::resolver::{EngineState, EngineStats, result};
 
 /// Callback invoked before connecting an upstream socket; returns `true` when
 /// `VpnService.protect(fd)` succeeded.
@@ -150,7 +150,7 @@ impl EngineHandle {
                 // Defensive fallback: a minimal but schema-valid payload.
                 format!(
                     r#"{{"schema":1,"engineVersion":"{}","state":"{}"}}"#,
-                    aetherdns_core::ENGINE_VERSION,
+                    aetherdns_core_rs::ENGINE_VERSION,
                     self.current_state().as_str()
                 )
             }

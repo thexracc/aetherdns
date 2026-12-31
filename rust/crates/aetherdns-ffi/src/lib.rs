@@ -11,6 +11,7 @@ pub mod c_api;
 #[cfg(target_os = "android")]
 pub mod jni_shim;
 
+pub use aetherdns_core_rs::resolver::result;
 pub use c_api::{
     AetherCallbacks, AetherEngine, OnLogFn, OnStateFn, ProtectSocketFn, aether_engine_destroy,
     aether_engine_last_error, aether_engine_new, aether_engine_on_network_changed,
