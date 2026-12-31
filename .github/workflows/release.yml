@@ -181,6 +181,11 @@ jobs:
         run: |
           set -euo pipefail
           rustup show
+          rustc --version | grep -q '^rustc 1\.101\.0 ' || {
+            echo "error: expected pinned Rust 1.101.0 (rust/rust-toolchain.toml)" >&2
+            rustc --version >&2
+            exit 1
+          }
           rustup target add aarch64-linux-android
 
       - name: Install cargo-ndk 4.1.2
@@ -278,7 +283,7 @@ jobs:
           apk_name="aetherdns-${VERSION_NAME}-arm64-v8a.apk"
           (cd dist && sha256sum "$apk_name" > SHA256SUMS)
 
-          rustc_version="$(rustc --version)"
+          rustc_version="$(cd rust && rustc --version)"
           cargo_ndk_version="$(cargo ndk --version)"
           jdk_version="$(java -version 2>&1 | head -1)"
           gradle_version="$(cd android && ./gradlew --version 2>/dev/null | awk '/^Gradle /{print $2; exit}')"
