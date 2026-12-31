@@ -1,6 +1,7 @@
 package app.aetherdns.data
 
 import android.content.Context
+import androidx.core.content.edit
 import app.aetherdns.core.DesiredVpnState
 import app.aetherdns.core.DesiredVpnStateSanitizer
 
@@ -24,17 +25,17 @@ class DesiredStateStore(context: Context) {
 
     fun write(state: DesiredVpnState) {
         val clean = DesiredVpnStateSanitizer.sanitize(state)
-        prefs.edit()
-            .putBoolean(KEY_DESIRED, clean.desired)
-            .putString(KEY_ACTIVE, clean.activeResolverId)
-            .putString(KEY_FALLBACKS, clean.fallbackResolverIds.joinToString(","))
-            .putString(KEY_HASH, clean.configHash)
-            .putLong(KEY_UPDATED_AT, clean.updatedAt)
-            .apply()
+        prefs.edit {
+            putBoolean(KEY_DESIRED, clean.desired)
+            putString(KEY_ACTIVE, clean.activeResolverId)
+            putString(KEY_FALLBACKS, clean.fallbackResolverIds.joinToString(","))
+            putString(KEY_HASH, clean.configHash)
+            putLong(KEY_UPDATED_AT, clean.updatedAt)
+        }
     }
 
     fun clear() {
-        prefs.edit().clear().apply()
+        prefs.edit { clear() }
     }
 
     companion object {

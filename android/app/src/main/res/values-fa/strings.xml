@@ -202,7 +202,7 @@
     <string name="about_build_release">ساخت انتشار</string>
     <string name="about_source">منبع: github.com/thexracc/aetherdns</string>
     <string name="about_license_title">مجوز</string>
-    <string name="about_license_body">AetherDNS نرم‌افزار آزاد و متن‌باز تحت مجوز MIT است. حق نشر (c) 2026 AetherDNS contributors.</string>
+    <string name="about_license_body">AetherDNS نرم‌افزار آزاد و متن‌باز تحت مجوز MIT است. حق نشر &#169; 2026 AetherDNS contributors.</string>
     <string name="about_privacy_title">حریم خصوصی</string>
     <string name="about_privacy_body">هیچ تلمتری، تبلیغات، حساب کاربری، تحلیل رفتار یا سرویس ابری وجود ندارد. تنظیمات، سرورهای تفکیک سفارشی، رمزهای رمزگذاری‌شدهٔ DoH و گزارش‌ها روی همین دستگاه می‌مانند مگر آن‌که خودتان پشتیبان خروجی بگیرید. پشتیبان‌گیری اندروید غیرفعال است.</string>
     <string name="about_limitations_title">محدودیت‌ها</string>

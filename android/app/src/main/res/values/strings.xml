@@ -202,7 +202,7 @@
     <string name="about_build_release">Release build</string>
     <string name="about_source">Source: github.com/thexracc/aetherdns</string>
     <string name="about_license_title">License</string>
-    <string name="about_license_body">AetherDNS is free and open-source software under the MIT License. Copyright (c) 2026 AetherDNS contributors.</string>
+    <string name="about_license_body">AetherDNS is free and open-source software under the MIT License. Copyright &#169; 2026 AetherDNS contributors.</string>
     <string name="about_privacy_title">Privacy</string>
     <string name="about_privacy_body">No telemetry, ads, accounts, analytics, or cloud services. Settings, custom resolvers, encrypted DoH secrets, and logs stay on this device unless you export a backup yourself. Android backup is disabled.</string>
     <string name="about_limitations_title">Limitations</string>
