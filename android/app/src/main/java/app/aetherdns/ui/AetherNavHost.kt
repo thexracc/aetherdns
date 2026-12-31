@@ -122,16 +122,17 @@ private fun AetherNavHost(container: AppContainer) {
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (showBottomBar) {
+                val hierarchy = destination.hierarchy.orEmpty()
                 NavigationBar {
-                    val onDashboard = destination?.hierarchy?.any {
+                    val onDashboard = hierarchy.any {
                         it.hasRoute<DashboardRoute>()
-                    } == true
-                    val onResolvers = destination?.hierarchy?.any {
+                    }
+                    val onResolvers = hierarchy.any {
                         it.hasRoute<ResolversRoute>()
-                    } == true
-                    val onSettings = destination?.hierarchy?.any {
+                    }
+                    val onSettings = hierarchy.any {
                         it.hasRoute<SettingsRoute>()
-                    } == true
+                    }
                     NavigationBarItem(
                         selected = onDashboard,
                         onClick = { navigateMain(DashboardRoute) },
