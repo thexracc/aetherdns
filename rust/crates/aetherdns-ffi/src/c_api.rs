@@ -123,6 +123,9 @@ impl EngineHandle {
         }
     }
 
+    // Called by the Android JNI layer (or future transport wiring); host tests
+    // exercise only the C ABI surface.
+    #[cfg_attr(not(target_os = "android"), allow(dead_code))]
     pub(crate) fn protect_socket(&self, fd: i32) -> bool {
         match &self.callbacks {
             CallbackSink::C(cb) => {
@@ -178,6 +181,9 @@ fn truncate_utf8(input: &str, max_bytes: usize) -> std::borrow::Cow<'_, str> {
 
 static HANDLES: OnceLock<Mutex<HashMap<u64, Arc<EngineHandle>>>> = OnceLock::new();
 static NEXT_SEQ: AtomicU64 = AtomicU64::new(0);
+// Android `nativeCreate`/`nativeGetLastError(0)` use this slot; the C ABI
+// reports create errors synchronously in `err_buf`.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 static LAST_CREATE_ERROR: OnceLock<Mutex<String>> = OnceLock::new();
 
 fn handles() -> &'static Mutex<HashMap<u64, Arc<EngineHandle>>> {
@@ -192,6 +198,7 @@ fn next_handle_id() -> u64 {
     (generation << 32) | slot
 }
 
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 pub(crate) fn set_last_create_error(message: impl Into<String>) {
     let store = LAST_CREATE_ERROR.get_or_init(|| Mutex::new(String::new()));
     if let Ok(mut guard) = store.lock() {
@@ -199,6 +206,7 @@ pub(crate) fn set_last_create_error(message: impl Into<String>) {
     }
 }
 
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
 pub(crate) fn last_create_error() -> String {
     LAST_CREATE_ERROR
         .get()
