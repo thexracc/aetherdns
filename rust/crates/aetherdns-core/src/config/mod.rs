@@ -472,10 +472,8 @@ mod tests {
         let err = EngineConfig::parse(&json).unwrap_err();
         assert_eq!(err.path, "fallbacks");
 
-        let json = format!(
-            r#"{{"schema":1,"primary":{{"id":"same","protocol":"PLAIN_UDP","addresses":["1.1.1.1"]}},"fallbacks":[{{"id":"same","protocol":"PLAIN_UDP","addresses":["1.1.1.1"]}}]}}"#
-        );
-        let err = EngineConfig::parse(&json).unwrap_err();
+        let json = r#"{"schema":1,"primary":{"id":"same","protocol":"PLAIN_UDP","addresses":["1.1.1.1"]},"fallbacks":[{"id":"same","protocol":"PLAIN_UDP","addresses":["1.1.1.1"]}]}"#;
+        let err = EngineConfig::parse(json).unwrap_err();
         assert!(err.message.contains("duplicate"), "{}", err.message);
     }
 
