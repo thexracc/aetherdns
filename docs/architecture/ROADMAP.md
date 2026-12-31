@@ -320,7 +320,7 @@ None of these are milestone work and none have schema/enum/config placeholders. 
 ## Open roadmap questions
 
 1. `[RESOLVED 2026-12-31]` Owner approved O-1/O-2/O-6/O-13 and confirmed O-3/O-4/O-5/O-7/O-8; recorded in `OWNER_DECISIONS.md` §3. M0 authorized.
-2. `[RESOLVED 2026-12-31]` T-1 toolchain pins recorded in `DECISIONS.md` §3.2 and `BUILD_AND_CI.md` §3 (Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, build-tools 36.0.0, NDK 28.2.13676358, Rust 1.101.0, cargo-ndk 4.1.2); CI validates installation.
+2. `[RESOLVED 2026-12-31]` T-1 toolchain pins recorded in `DECISIONS.md` §3.2 and `BUILD_AND_CI.md` §3 (Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.06.01, build-tools 36.0.0, NDK 28.2.13676358, Rust 1.101.0, cargo-ndk 4.1.2); CI validates installation.
 3. `[OPEN]` T-2 Rust TLS provider: `ring` vs `aws-lc-rs` for rustls on `aarch64-linux-android` — M0/M2 build spike; switch is dependency-only and does not change TLS policy.
 4. `[OPEN]` Owner availability/cadence and whether M1 (Kotlin shell) and M2 (Rust/UDP VPN) overlap after M0 freezes contracts; the sequence is dependency-ordered, not calendar-committed.
 5. `[ASSUMPTION]` The Galaxy A22 remains the owner's primary device through v1.0.0; if the owner replaces it or upgrades Android, re-run the M4 static/design checklist and revisit O-12 with a new decision record.

@@ -118,7 +118,7 @@ Canonical details, consequences, reversibility, and milestone mapping are in **`
 **Fixed/technical (no separate owner approval needed):** O-9 no telemetry/analytics/ads/accounts/cloud/crash upload (local diagnostics only); O-10 C ABI + thin JNI shim, 3 callbacks, no UniFFI; O-11 Android-only, no iOS; O-12 A22 API 33 only for physical testing, CI runs Rust/JVM unit tests and builds the APK, no emulator/cloud matrix. O-10/O-12 can be overridden in design but are not approval-blocking.
 
 **Technical `[OPEN]` items (T-1..T-5 in `DECISIONS.md` §3.2), resolved during implementation:**
-- T-1: **RESOLVED 2026-12-31** — Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, AndroidX pins, build-tools 36.0.0, NDK 28.2.13676358, Rust stable 1.101.0, cargo-ndk 4.1.2 (see `BUILD_AND_CI.md` §3). If SDK 36 is unavailable, stop and report; no 35 fallback.
+- T-1: **RESOLVED 2026-12-31** — Gradle 9.9.4, AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.06.01, AndroidX pins, build-tools 36.0.0, NDK 28.2.13676358, Rust stable 1.101.0, cargo-ndk 4.1.2 (see `BUILD_AND_CI.md` §3). If SDK 36 is unavailable, stop and report; no 35 fallback.
 - T-2: rustls crypto provider `ring` vs `aws-lc-rs` — M0/M3 spike, `ring` preferred if arm64 + 16 KB alignment pass; dependency-only switch.
 - T-3: `hickory-proto` wrapper vs minimal own codec — M2/M3 spike with property tests; wrapper default.
 - T-4: exact initial presets (`presets.json` only; no route list in v2.1) — M1 owner-reviewed static list.
