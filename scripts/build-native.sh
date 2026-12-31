@@ -39,7 +39,7 @@ cd "$rust_dir"
 
 export SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct 2>/dev/null || date +%s)}"
 
-cargo ndk -t arm64-v8a -p 33 \
+cargo ndk -t arm64-v8a --platform 33 \
     -o "$out_dir" \
     build --release --locked -p aetherdns-ffi
 
@@ -53,7 +53,7 @@ fi
 if [[ -n "${AETHERDNS_SYMBOLS_OUT:-}" ]]; then
     mkdir -p "$AETHERDNS_SYMBOLS_OUT"
     CARGO_PROFILE_RELEASE_STRIP=none CARGO_PROFILE_RELEASE_DEBUG=line-tables-only \
-        cargo ndk -t arm64-v8a -p 33 \
+        cargo ndk -t arm64-v8a --platform 33 \
         -o "$AETHERDNS_SYMBOLS_OUT" \
         build --release --locked -p aetherdns-ffi
     symbols_lib="$AETHERDNS_SYMBOLS_OUT/arm64-v8a/libaetherdns_core.so"

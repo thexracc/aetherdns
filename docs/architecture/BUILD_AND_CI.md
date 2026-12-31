@@ -126,7 +126,7 @@ Compatibility rules:
 
 ```sh
 # in rust/
-cargo ndk -t arm64-v8a -p 33 \
+cargo ndk -t arm64-v8a --platform 33 \
   -o ../android/app/src/main/jniLibs \
   build --release --locked -p aetherdns-ffi
 ```
@@ -317,4 +317,4 @@ chmod 600 "$HOME/.aetherdns-signing/aetherdns-release.p12"
 5. `[OPEN]` Whether to attach the R8 mapping file to public releases or keep it as a CI artifact only.
 6. `[OPEN]` Whether annotated/signed git tags are enforced via tag protection (recommended if easy to do from the phone).
 7. `[RESOLVED]` Public repository (O-2 approved); standard GitHub-hosted Actions minutes apply. Keep the required jobs lean.
-8. `[ASSUMPTION]` `cargo-ndk 4.1.2` CLI flags (`-t`, `-p`, `-o`) behave as documented; verify in the M0/M2 CI spike.
+8. `[VERIFIED 2026-12-31]` `cargo-ndk 4.1.2` CLI flags (`-t`, `--platform`, `-o`) behave as documented; `--platform` (or `-P`) is the API-level flag, while `-p` is passed through to Cargo as `--package`.
