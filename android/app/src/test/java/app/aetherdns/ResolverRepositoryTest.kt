@@ -73,9 +73,13 @@ class ResolverRepositoryTest {
         source = ResolverSource.CUSTOM,
     )
 
-    private fun customDoh(id: String = "home-doh", token: String = "SECRET_TOKEN_123") = Resolver(
+    private fun customDoh(
+        id: String = "home-doh",
+        token: String = "SECRET_TOKEN_123",
+        name: String = "Home DoH",
+    ) = Resolver(
         id = id,
-        name = "Home DoH",
+        name = name,
         protocol = DnsProtocol.DOH,
         host = "dns.example.com",
         dohPath = "/dns-query?token=$token",

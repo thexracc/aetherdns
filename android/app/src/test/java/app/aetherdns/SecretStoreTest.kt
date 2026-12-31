@@ -58,7 +58,7 @@ class SecretStoreTest {
     private fun tempDir(): File = Files.createTempDirectory("aetherdns-secrets").toFile()
 
     @Test
-    fun encryptsStoresAndRoundTripsWithoutPlaintext = runBlocking {
+    fun encryptsStoresAndRoundTripsWithoutPlaintext() = runBlocking {
         val dir = tempDir()
         try {
             val file = File(dir, "secrets.bin")
@@ -89,7 +89,7 @@ class SecretStoreTest {
     }
 
     @Test
-    fun tamperingAndAadMismatchReturnNullWithoutCrash = runBlocking {
+    fun tamperingAndAadMismatchReturnNullWithoutCrash() = runBlocking {
         val dir = tempDir()
         try {
             val file = File(dir, "secrets.bin")
