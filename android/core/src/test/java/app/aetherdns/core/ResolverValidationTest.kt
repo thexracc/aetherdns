@@ -155,8 +155,9 @@ class ResolverValidationTest {
         assertEquals("My Resolver", normalized.name)
 
         val idn = ResolverValidator.normalize(doh(host = "مثال.ایران"))
-        assertTrue(idn.host!!.startsWith("xn--"))
-        assertFalse(idn.host!!.any { it.code > 127 })
+        val idnHost = requireNotNull(idn.host)
+        assertTrue(idnHost.startsWith("xn--"))
+        assertFalse(idnHost.any { it.code > 127 })
         assertTrue(ResolverValidator.validate(idn).isValid)
     }
 
