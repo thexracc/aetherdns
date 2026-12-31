@@ -245,7 +245,7 @@ object EngineConfigCodec {
         ) : IpAddress
 
         data class V6(
-            val isUnspecified: Boolean,
+            override val isUnspecified: Boolean,
             override val isMulticast: Boolean,
             val isLoopback: Boolean,
             val isLinkLocal: Boolean,

@@ -1,0 +1,37 @@
+name: Query Google Maven versions (temporary)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  query:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fetch metadata
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          base=https://dl.google.com/dl/android/maven2
+          for path in \
+            androidx/compose/compose-bom/maven-metadata.xml \
+            androidx/core/core-ktx/maven-metadata.xml \
+            androidx/activity/activity-compose/maven-metadata.xml \
+            androidx/lifecycle/lifecycle-runtime-compose/maven-metadata.xml \
+            androidx/navigation/navigation-compose/maven-metadata.xml \
+            androidx/datastore/datastore-preferences/maven-metadata.xml \
+            androidx/compose/ui/ui/maven-metadata.xml \
+            androidx/compose/material3/material3/maven-metadata.xml; do
+            name="$(echo "$path" | tr '/' '_')"
+            curl -fsSL "$base/$path" -o "out/$name" || echo "FAILED $path" > "out/$name.failed"
+          done
+          ls -l out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maven-metadata
+          path: out
+          if-no-files-found: error
+          retention-days: 1
