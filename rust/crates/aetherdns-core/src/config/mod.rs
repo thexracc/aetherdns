@@ -270,8 +270,7 @@ fn validate_resolver(
             &format!("{path}.addresses[{index}]"),
             *address,
             resolver.local_resolver,
-        )
-        .map_err(|err| ConfigError::new(format!("{path}.{}", err.path), err.message))?;
+        )?;
     }
 
     if !ipv6_enabled && !addresses.iter().any(IpAddr::is_ipv4) {

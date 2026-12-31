@@ -88,8 +88,8 @@ fn bad_config_returns_invalid_config_message() {
         "unexpected message: {message}"
     );
     assert!(
-        message.contains("127.0.0.1"),
-        "missing address context: {message}"
+        message.contains("primary.addresses[0]"),
+        "missing path context: {message}"
     );
 }
 
