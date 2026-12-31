@@ -203,14 +203,15 @@ class ResolverRepository(
     }
 
     private fun uniqueCopyId(baseId: String, usedIds: Set<String>): String {
-        val suffix = "-copy"
-        val root = if (baseId.length + suffix.length <= 64) baseId else baseId.take(64 - suffix.length)
-        var candidate = root + suffix
+        fun withSuffix(suffix: String): String {
+            val maxRoot = 64 - suffix.length
+            val root = if (baseId.length <= maxRoot) baseId else baseId.take(maxRoot)
+            return root + suffix
+        }
+        var candidate = withSuffix("-copy")
         var counter = 2
         while (candidate in usedIds) {
-            val tail = "-$counter"
-            val candidateRoot = if (root.length + tail.length <= 64) root else root.take(64 - tail.length)
-            candidate = candidateRoot + tail
+            candidate = withSuffix("-copy-$counter")
             counter += 1
         }
         return candidate

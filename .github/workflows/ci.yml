@@ -190,7 +190,7 @@ jobs:
           ./gradlew --no-daemon --stacktrace \
             -Paetherdns.versionName=0.0.0-dev \
             -Paetherdns.versionCode=1 \
-            lintDebug testDebugUnitTest assembleDebug
+            lintDebug testDebugUnitTest :core:test assembleDebug
 
       - name: Collect debug APK
         run: |
