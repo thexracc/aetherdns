@@ -105,9 +105,9 @@ class AetherVpnService : VpnService() {
         }
     }
 
-    private fun log(level: Int, eventCode: String) {
+    private fun log(level: Int, eventCode: String, message: String = "") {
         if (::container.isInitialized) {
-            container.log.add(level, eventCode)
+            container.log.add(level, eventCode, message)
         }
     }
 

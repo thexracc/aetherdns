@@ -250,7 +250,7 @@ class VpnControllerTest {
         val controller = VpnController(gateway, FakePersistence())
         assertFalse(controller.requestRestart(spec()))
         controller.connect(spec(seed = '1'), false)
-        assertEquals(VpnState.Starting(1L), controller.onTunEstablished(1L))
+        assertEquals(VpnState.Starting(1L, tunReady = true), controller.onTunEstablished(1L))
         assertEquals(VpnState.Starting(1L, tunReady = true), controller.currentState)
         assertTrue(controller.requestRestart(spec(seed = '2')))
         assertEquals(VpnState.Starting(2L), controller.currentState)
