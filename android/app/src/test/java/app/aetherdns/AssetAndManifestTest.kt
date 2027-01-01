@@ -92,7 +92,7 @@ class AssetAndManifestTest {
         val serviceBlock = Regex("""<service\b[^>]*android:name="\.vpn\.AetherVpnService"[\s\S]*?</service>""")
             .find(manifest)?.value
         assertTrue(serviceBlock != null, "missing AetherVpnService")
-        assertTrue(serviceBlock!!.contains("android:exported=\"false\""))
+        assertTrue(serviceBlock.contains("android:exported=\"false\""))
         assertTrue(serviceBlock.contains("android:permission=\"android.permission.BIND_VPN_SERVICE\""))
         assertTrue(serviceBlock.contains("android:foregroundServiceType=\"specialUse\""))
         assertTrue(serviceBlock.contains("android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"))
@@ -103,7 +103,7 @@ class AssetAndManifestTest {
         val receiverBlock = Regex("""<receiver\b[^>]*android:name="\.vpn\.BootReceiver"[\s\S]*?</receiver>""")
             .find(manifest)?.value
         assertTrue(receiverBlock != null, "missing BootReceiver")
-        assertTrue(receiverBlock!!.contains("android:exported=\"false\""))
+        assertTrue(receiverBlock.contains("android:exported=\"false\""))
         assertTrue(receiverBlock.contains("android:enabled=\"true\""))
         assertTrue(receiverBlock.contains("android.intent.action.BOOT_COMPLETED"))
         assertTrue(receiverBlock.contains("android.intent.action.MY_PACKAGE_REPLACED"))
