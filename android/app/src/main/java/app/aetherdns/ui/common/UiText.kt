@@ -97,3 +97,17 @@ fun protocolLabel(protocol: app.aetherdns.core.DnsProtocol): String = when (prot
     app.aetherdns.core.DnsProtocol.DOT -> stringResource(R.string.protocol_dot)
     app.aetherdns.core.DnsProtocol.DOH -> stringResource(R.string.protocol_doh)
 }
+
+@Composable
+fun vpnStateLabel(state: app.aetherdns.core.VpnState): String = when (state) {
+    app.aetherdns.core.VpnState.Idle -> stringResource(R.string.vpn_state_idle)
+    app.aetherdns.core.VpnState.NeedsRestore -> stringResource(R.string.vpn_state_needs_restore)
+    app.aetherdns.core.VpnState.PermissionRequired ->
+        stringResource(R.string.vpn_state_permission_required)
+    is app.aetherdns.core.VpnState.Starting -> stringResource(R.string.vpn_state_starting)
+    is app.aetherdns.core.VpnState.Connected -> stringResource(R.string.vpn_state_connected)
+    is app.aetherdns.core.VpnState.Reconnecting -> stringResource(R.string.vpn_state_reconnecting)
+    is app.aetherdns.core.VpnState.Stopping -> stringResource(R.string.vpn_state_stopping)
+    is app.aetherdns.core.VpnState.Revoked -> stringResource(R.string.vpn_state_revoked)
+    is app.aetherdns.core.VpnState.Error -> stringResource(R.string.vpn_state_error)
+}

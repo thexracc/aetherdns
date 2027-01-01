@@ -38,6 +38,8 @@ import app.aetherdns.ui.screens.DiagnosticsScreen
 import app.aetherdns.ui.screens.LogsScreen
 import app.aetherdns.ui.screens.OnboardingGuidanceScreen
 import app.aetherdns.ui.screens.OnboardingHowItWorksScreen
+import app.aetherdns.ui.screens.OnboardingNotificationPermissionScreen
+import app.aetherdns.ui.screens.OnboardingVpnConsentScreen
 import app.aetherdns.ui.screens.OnboardingWelcomeScreen
 import app.aetherdns.ui.screens.ResolverDetailScreen
 import app.aetherdns.ui.screens.ResolverEditorScreen
@@ -84,6 +86,18 @@ private fun OnboardingNavHost(onFinish: () -> Unit) {
         }
         composable<HowItWorksRoute> {
             OnboardingHowItWorksScreen(
+                onNext = { navController.navigate(VpnConsentRoute) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable<VpnConsentRoute> {
+            OnboardingVpnConsentScreen(
+                onNext = { navController.navigate(NotificationPermissionRoute) },
+                onBack = { navController.popBackStack() },
+            )
+        }
+        composable<NotificationPermissionRoute> {
+            OnboardingNotificationPermissionScreen(
                 onNext = { navController.navigate(GuidanceRoute) },
                 onBack = { navController.popBackStack() },
             )

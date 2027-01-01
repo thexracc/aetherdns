@@ -1,5 +1,10 @@
 package app.aetherdns.ui.screens
 
+import android.Manifest
+import android.content.ActivityNotFoundException
+import android.net.VpnService
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -16,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -106,6 +112,58 @@ fun OnboardingHowItWorksScreen(
         ),
         primaryLabel = stringResource(R.string.action_next),
         onPrimary = onNext,
+        secondaryLabel = stringResource(R.string.action_back),
+        onSecondary = onBack,
+    )
+}
+
+@Composable
+fun OnboardingVpnConsentScreen(
+    onNext: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val context = LocalContext.current
+    val consentLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { onNext() }
+
+    OnboardingPage(
+        title = stringResource(R.string.onboarding_vpn_consent_title),
+        body = listOf(stringResource(R.string.onboarding_vpn_consent_body)),
+        primaryLabel = stringResource(R.string.onboarding_vpn_consent_allow),
+        onPrimary = {
+            val consent = VpnService.prepare(context)
+            if (consent == null) {
+                onNext()
+            } else {
+                try {
+                    consentLauncher.launch(consent)
+                } catch (_: ActivityNotFoundException) {
+                    onNext()
+                }
+            }
+        },
+        secondaryLabel = stringResource(R.string.action_back),
+        onSecondary = onBack,
+    )
+}
+
+@Composable
+fun OnboardingNotificationPermissionScreen(
+    onNext: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { onNext() }
+
+    OnboardingPage(
+        title = stringResource(R.string.onboarding_notification_title),
+        body = listOf(stringResource(R.string.onboarding_notification_body)),
+        primaryLabel = stringResource(R.string.action_allow_notifications),
+        onPrimary = {
+            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        },
         secondaryLabel = stringResource(R.string.action_back),
         onSecondary = onBack,
     )

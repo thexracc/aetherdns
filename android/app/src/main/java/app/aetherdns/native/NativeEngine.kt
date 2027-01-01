@@ -3,7 +3,6 @@ package app.aetherdns.native
 import app.aetherdns.core.AetherErrorCode
 import app.aetherdns.core.ErrorMapper
 import app.aetherdns.core.NativeResult
-import java.io.Closeable
 
 class NativeEngineException(
     val code: AetherErrorCode,
@@ -15,45 +14,51 @@ class NativeEngineException(
  * in Android code; [close] is safe to call more than once.
  */
 class NativeEngine private constructor(
-    private var handle: Long,
-) : Closeable {
+    initialHandle: Long,
+) : DnsEngine {
+    private val lock = Any()
+    private var handle: Long = initialHandle
+
     var lastStartResult: Int = NativeResult.OK
         private set
 
-    fun start(tunFd: Int): Int {
-        check(handle != 0L) { "engine is destroyed" }
-        val result = NativeBridge.nativeStart(handle, tunFd)
-        lastStartResult = result
-        return result
+    override fun start(tunFd: Int): Int = synchronized(lock) {
+        val current = handle
+        check(current != 0L) { "engine is destroyed" }
+        NativeBridge.nativeStart(current, tunFd).also { lastStartResult = it }
     }
 
-    fun stop() {
-        if (handle != 0L) {
-            NativeBridge.nativeStop(handle)
+    override fun stop() = synchronized(lock) {
+        val current = handle
+        if (current != 0L) {
+            NativeBridge.nativeStop(current)
         }
     }
 
     /** Returns schema-1 stats JSON, or null when the handle is invalid. */
-    fun statsJson(): String? {
-        if (handle == 0L) return null
-        return NativeBridge.nativeGetStats(handle).takeIf { it.isNotEmpty() }
+    override fun statsJson(): String? = synchronized(lock) {
+        val current = handle
+        if (current == 0L) null else NativeBridge.nativeGetStats(current).takeIf { it.isNotEmpty() }
     }
 
-    fun lastError(): String {
-        if (handle == 0L) return NativeBridge.nativeGetLastError(0L)
-        return NativeBridge.nativeGetLastError(handle)
+    override fun lastError(): String = synchronized(lock) {
+        NativeBridge.nativeGetLastError(handle)
     }
 
-    fun onNetworkChanged() {
-        if (handle != 0L) {
-            NativeBridge.nativeOnNetworkChanged(handle)
+    override fun onNetworkChanged() = synchronized(lock) {
+        val current = handle
+        if (current != 0L) {
+            NativeBridge.nativeOnNetworkChanged(current)
         }
     }
 
     override fun close() {
-        val current = handle
-        if (current != 0L) {
+        val current = synchronized(lock) {
+            val existing = handle
             handle = 0L
+            existing
+        }
+        if (current != 0L) {
             NativeBridge.nativeStop(current)
             NativeBridge.nativeDestroy(current)
         }

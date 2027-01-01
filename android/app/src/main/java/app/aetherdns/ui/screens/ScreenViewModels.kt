@@ -4,9 +4,14 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.aetherdns.AppContainer
+import app.aetherdns.core.AetherError
+import app.aetherdns.core.AetherErrorCode
 import app.aetherdns.core.AppLanguage
 import app.aetherdns.core.AppSettings
+import app.aetherdns.core.ConfigSnapshotBuilder
+import app.aetherdns.core.ConfigSnapshotResult
 import app.aetherdns.core.DnsProtocol
+import app.aetherdns.core.EngineStats
 import app.aetherdns.core.FieldError
 import app.aetherdns.core.Resolver
 import app.aetherdns.core.ResolverSource
@@ -15,21 +20,30 @@ import app.aetherdns.core.SelectionRules
 import app.aetherdns.core.ThemeMode
 import app.aetherdns.core.ValidationCode
 import app.aetherdns.core.ValidationRules
+import app.aetherdns.core.VpnConnectSpec
+import app.aetherdns.core.VpnState
 import app.aetherdns.data.backup.BackupImportOutcome
 import app.aetherdns.data.log.LogEntry
 import app.aetherdns.data.resolvers.DeleteResult
 import app.aetherdns.data.resolvers.RepositoryError
 import app.aetherdns.data.resolvers.SaveResult
 import app.aetherdns.data.settings.SettingsSnapshot
+import app.aetherdns.vpn.RestoreLoadResult
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class DashboardUiState(
     val loaded: Boolean = false,
@@ -38,13 +52,26 @@ data class DashboardUiState(
     val presetCount: Int = 0,
     val customCount: Int = 0,
     val ipv6: Boolean = true,
+    val vpnState: VpnState = VpnState.Idle,
 )
 
-class DashboardViewModel(container: AppContainer) : ViewModel() {
+sealed interface ConnectPreparation {
+    data class Ready(val spec: VpnConnectSpec) : ConnectPreparation
+    data class Invalid(val error: AetherError) : ConnectPreparation
+}
+
+sealed interface RestorePreparation {
+    data object NotDesired : RestorePreparation
+    data class Ready(val spec: VpnConnectSpec) : RestorePreparation
+    data class Invalid(val error: AetherError) : RestorePreparation
+}
+
+class DashboardViewModel(private val container: AppContainer) : ViewModel() {
     val state: StateFlow<DashboardUiState> = combine(
         container.settings.state,
         container.resolvers.catalog,
-    ) { settings, catalog ->
+        container.vpnController.state,
+    ) { settings, catalog, vpnState ->
         val active = settings.settings.activeResolverId?.let(catalog::find)
         DashboardUiState(
             loaded = settings.loaded && catalog.loaded,
@@ -53,8 +80,61 @@ class DashboardViewModel(container: AppContainer) : ViewModel() {
             presetCount = catalog.presets.size,
             customCount = catalog.custom.size,
             ipv6 = settings.settings.ipv6,
+            vpnState = vpnState,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardUiState())
+
+    fun prepareConnect(): ConnectPreparation {
+        val settings = container.settings.state.value
+        val catalog = container.resolvers.catalog.value
+        if (!settings.loaded || !catalog.loaded) {
+            return ConnectPreparation.Invalid(AetherError(AetherErrorCode.CONFIG_INVALID))
+        }
+        return when (val result = ConfigSnapshotBuilder.build(settings.settings, catalog.all)) {
+            is ConfigSnapshotResult.Ready -> ConnectPreparation.Ready(result.snapshot.toConnectSpec())
+            is ConfigSnapshotResult.Invalid -> ConnectPreparation.Invalid(result.error)
+        }
+    }
+
+    fun connect(spec: VpnConnectSpec, consentRequired: Boolean) {
+        container.vpnController.connect(spec, consentRequired)
+    }
+
+    fun reportError(error: AetherError) {
+        container.vpnController.reportError(error)
+    }
+
+    fun onConsentGranted() {
+        container.vpnController.onConsentGranted()
+    }
+
+    fun onConsentDenied() {
+        container.vpnController.onConsentDenied()
+    }
+
+    fun disconnect() {
+        container.vpnController.disconnect()
+    }
+
+    fun dismissError() {
+        container.vpnController.dismissError()
+    }
+
+    fun acknowledgeRevoked() {
+        container.vpnController.acknowledgeRevoked()
+    }
+
+    suspend fun prepareRestore(): RestorePreparation = withContext(Dispatchers.IO) {
+        when (val loaded = container.vpnConfigRepository.loadRestore()) {
+            RestoreLoadResult.NotDesired -> RestorePreparation.NotDesired
+            is RestoreLoadResult.Ready -> RestorePreparation.Ready(loaded.snapshot.toConnectSpec())
+            is RestoreLoadResult.Invalid -> RestorePreparation.Invalid(loaded.error)
+        }
+    }
+
+    fun restore(spec: VpnConnectSpec, consentRequired: Boolean) {
+        container.vpnController.restore(spec, consentRequired)
+    }
 }
 
 data class ResolversUiState(
@@ -421,6 +501,10 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch { container.settings.setIpv6(enabled) }
     }
 
+    fun setAutoStartOnBoot(enabled: Boolean) {
+        viewModelScope.launch { container.settings.setAutoStartOnBoot(enabled) }
+    }
+
     fun toggleFallback(resolverId: String) {
         viewModelScope.launch {
             container.settings.update { settings ->
@@ -456,6 +540,8 @@ data class DiagnosticsUiState(
     val logCount: Int = 0,
     val activeResolverName: String? = null,
     val ipv6: Boolean = true,
+    val vpnState: VpnState = VpnState.Idle,
+    val stats: EngineStats? = null,
 )
 
 class DiagnosticsViewModel(
@@ -464,12 +550,20 @@ class DiagnosticsViewModel(
     packageName: String,
     abi: String,
 ) : ViewModel() {
-    val state: StateFlow<DiagnosticsUiState> = combine(
+    private val statsFlow: Flow<EngineStats?> = flow {
+        while (true) {
+            emit(container.activeEngineRegistry.poll())
+            delay(1_000L)
+        }
+    }.flowOn(Dispatchers.IO)
+
+    private val base = combine(
         container.settings.state,
         container.resolvers.catalog,
         container.log.entries,
         container.nativeSmoke,
-    ) { settings, catalog, entries, nativeSmoke ->
+        container.vpnController.state,
+    ) { settings, catalog, entries, nativeSmoke, vpnState ->
         DiagnosticsUiState(
             loaded = settings.loaded && catalog.loaded,
             versionName = versionName,
@@ -483,6 +577,19 @@ class DiagnosticsViewModel(
                 catalog.find(id)?.name
             },
             ipv6 = settings.settings.ipv6,
+            vpnState = vpnState,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DiagnosticsUiState())
+    }
+
+    val state: StateFlow<DiagnosticsUiState> = combine(base, statsFlow) { state, stats ->
+        state.copy(stats = stats)
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(),
+        DiagnosticsUiState(
+            versionName = versionName,
+            packageName = packageName,
+            abi = abi,
+        ),
+    )
 }

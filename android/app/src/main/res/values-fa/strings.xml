@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AetherDNS</string>
-    <string name="vpn_not_implemented_title">VPN هنوز پیاده‌سازی نشده است</string>
-    <string name="vpn_not_implemented_note">مسیر دادهٔ VPN در این مرحله پیاده‌سازی نشده است. AetherDNS به هیچ سرور تفکیکی متصل نمی‌شود و هنوز DNS دستگاه شما را تغییر نمی‌دهد.</string>
     <string name="native_smoke_running">در حال اجرا…</string>
-
     <string name="common_loading">در حال بارگذاری…</string>
     <string name="action_next">بعدی</string>
     <string name="action_back">بازگشت</string>
@@ -23,21 +20,23 @@
     <string name="action_duplicate_to_custom">کپی به‌عنوان سفارشی</string>
     <string name="toggle_on">روشن</string>
     <string name="toggle_off">خاموش</string>
-
     <string name="onboarding_welcome_title">به AetherDNS خوش آمدید</string>
-    <string name="onboarding_welcome_body">AetherDNS یک تغییردهندهٔ DNS محلی و متن‌باز برای اندروید است. این مرحله مدیریت سرورهای تفکیک، تنظیمات و فایل‌های پشتیبان اعتبارسنجی‌شده را فراهم می‌کند و هنوز VPN ایجاد نمی‌کند.</string>
+    <string name="onboarding_welcome_body">AetherDNS یک تغییردهندهٔ DNS محلی و متن‌باز برای اندروید است. این نسخه سرورهای تفکیک و تنظیمات را مدیریت می‌کند و می‌تواند یک VPN فقط‌DNS اجرا کند که پرس‌وجوهای DNS روی UDP ساده را به سرور تفکیک انتخاب‌شدهٔ شما هدایت می‌کند.</string>
     <string name="onboarding_how_title">AetherDNS چگونه کار می‌کند</string>
-    <string name="onboarding_how_item_dns_only">AetherDNS به‌صورت تونل تقسیم‌شدهٔ فقط‌DNS طراحی شده است. وقتی VPN پیاده‌سازی شود، فقط DNS ارسال‌شده از طریق سرور تفکیک سیستم اندروید به نشانی DNS مجازی پردازش می‌شود.</string>
+    <string name="onboarding_how_item_dns_only">AetherDNS یک تونل تقسیم‌شدهٔ فقط‌DNS است: فقط DNS ارسال‌شده از طریق سرور تفکیک سیستم اندروید به نشانی DNS مجازی پردازش می‌شود و ترافیک دیگر از VPN عبور نمی‌کند.</string>
     <string name="onboarding_how_item_bypass">برنامه‌هایی که نشانی‌های DNS عمومی را در خود ثابت کرده‌اند یا از اتصال‌های DoH یا DoT خودشان استفاده می‌کنند، AetherDNS را دور می‌زنند.</string>
     <string name="onboarding_how_item_no_leaks">AetherDNS به‌تنهایی نمی‌تواند جلوی همهٔ نشت‌های DNS را بگیرد. اگر VPN متوقف یا لغو شود، اندروید از DNS شبکه استفاده می‌کند مگر آن‌که VPN همیشه‌فعال و مسدودسازی اتصال بدون VPN را روشن کنید.</string>
     <string name="onboarding_how_item_private_dns">DNS خصوصی اندروید توسط سیستم‌عامل کنترل می‌شود و می‌تواند مسیر سرور تفکیک سیستم را که AetherDNS استفاده می‌کند دور بزند یا مختل کند.</string>
     <string name="onboarding_guidance_title">تنظیمات و محدودیت‌ها</string>
     <string name="onboarding_guidance_always_on">برای محافظت هنگام خاموش بودن VPN، گزینه‌های VPN همیشه‌فعال و مسدودسازی اتصال بدون VPN را در تنظیمات سیستم بررسی کنید. AetherDNS فقط راهنمایی می‌کند و نمی‌تواند آن را اجبار کند.</string>
-    <string name="onboarding_guidance_m1_status">در این نسخه، ویرایش و اعتبارسنجی سرورهای تفکیک، ذخیره‌سازی رمزگذاری‌شدهٔ مسیرهای DoH و ورود/خروج پشتیبان بدون VPN در دسترس است. کنترل‌های اتصال در مرحلهٔ بعدی اضافه می‌شوند.</string>
-    <string name="onboarding_guidance_private_dns">اعتبارسنجی DNSSEC، DoQ، DoH3 و DoH مبتنی بر HTTP/1.1 پشتیبانی نمی‌شوند. فهرست کامل محدودیت‌ها را در صفحهٔ درباره ببینید.</string>
-
+    <string name="onboarding_guidance_m1_status">در این نسخه، VPN فقط سرورهای تفکیک بالادستی UDP ساده را هدایت می‌کند. سرورهای DoT و DoH ذخیره می‌شوند اما اتصال با آن‌ها تا مرحلهٔ بعد با خطا متوقف می‌شود. کش، ادغام درخواست‌ها و بازگشت داخلی TCP نیز هنوز پیاده‌سازی نشده‌اند.</string>
+    <string name="onboarding_guidance_private_dns">اعتبارسنجی DNSSEC، DoQ، DoH3 و DoH مبتنی بر HTTP/1.1 پشتیبانی نمی‌شوند. برای رهگیری DNS سیستم، DNS خصوصی اندروید را خاموش کنید (یا حالت خودکار را روی دستگاه خود بررسی کنید). فهرست کامل محدودیت‌ها را در صفحهٔ درباره ببینید.</string>
+    <string name="onboarding_vpn_consent_title">اجازهٔ VPN</string>
+    <string name="onboarding_vpn_consent_body">اندروید اولین بار که AetherDNS VPN فقط‌DNS خود را ایجاد می‌کند، پنجرهٔ اجازهٔ سیستمی نشان می‌دهد. اگر رد کنید، می‌توانید راه‌اندازی را تمام کنید و بعداً هنگام اتصال اجازه بدهید.</string>
+    <string name="onboarding_vpn_consent_allow">درخواست اجازهٔ VPN</string>
+    <string name="onboarding_notification_title">اجازهٔ اعلان</string>
+    <string name="onboarding_notification_body">AetherDNS یک اعلان مداوم با وضعیت اتصال و دکمهٔ قطع اتصال نشان می‌دهد. اگر اعلان‌ها رد شوند، VPN همچنان کار می‌کند اما اندروید ممکن است اعلان را پنهان کند.</string>
     <string name="dashboard_title">داشبورد</string>
-    <string name="dashboard_m1_honest_note">کنترل‌های اتصال تا زمان پیاده‌سازی VPN پنهان هستند. هیچ وضعیتی در اینجا ادعای اتصال VPN نمی‌کند.</string>
     <string name="dashboard_active_resolver_title">سرور تفکیک فعال</string>
     <string name="dashboard_no_active_resolver">هیچ سرور تفکیک فعالی انتخاب نشده است.</string>
     <string name="dashboard_fallbacks_title">سرورهای تفکیک پشتیبان</string>
@@ -46,7 +45,6 @@
     <string name="dashboard_local_catalog_title">فهرست محلی</string>
     <string name="dashboard_catalog_counts">%1$s پیش‌فرض، %2$s سرور تفکیک سفارشی</string>
     <string name="dashboard_ipv6_status">تنظیم رهگیری IPv6: %1$s</string>
-
     <string name="resolvers_title">سرورهای تفکیک</string>
     <string name="resolvers_search">جستجو</string>
     <string name="resolvers_search_hint">جستجوی نام، شناسه، میزبان یا نشانی</string>
@@ -72,7 +70,6 @@
     <string name="secret_missing_short">ناموجود — دوباره وارد کنید</string>
     <string name="secret_stored_encrypted">به‌صورت رمزگذاری‌شده ذخیره شده (پنهان)</string>
     <string name="doh_path_supporting">به‌صورت رمزگذاری‌شده در مخزن رمز متکی به Keystore ذخیره می‌شود. هرگز در خروجی‌های پاک‌سازی‌شده یا گزارش‌ها قرار نمی‌گیرد.</string>
-
     <string name="field_name">نام</string>
     <string name="field_id">شناسه</string>
     <string name="field_source">منبع</string>
@@ -89,11 +86,9 @@
     <string name="port_default_value">%1$s (پیش‌فرض)</string>
     <string name="addresses_supporting">در هر خط یک نشانی IP یا جداشده با ویرگول. حداکثر ۸ نشانی.</string>
     <string name="local_resolver_warning">نشانی‌های خصوصی شبکهٔ محلی یا ULA را مجاز می‌کند. فقط از سرورهای تفکیکی استفاده کنید که در شبکهٔ محلی به آن‌ها اعتماد دارید.</string>
-
     <string name="protocol_plain_udp">UDP ساده</string>
     <string name="protocol_dot">DoT</string>
     <string name="protocol_doh">DoH</string>
-
     <string name="settings_title">تنظیمات</string>
     <string name="settings_appearance_title">ظاهر و زبان</string>
     <string name="settings_theme_label">پوسته</string>
@@ -105,7 +100,9 @@
     <string name="language_persian">فارسی</string>
     <string name="settings_connection_title">اتصال و DNS</string>
     <string name="settings_ipv6_title">رهگیری IPv6</string>
-    <string name="settings_ipv6_supporting">وقتی خاموش باشد، اعتبارسنجی سرور تفکیک حداقل یک نشانی IPv4 می‌خواهد و تنظیمات خروجی رهگیری IPv6 را غیرفعال می‌کند. رهگیری VPN در مرحلهٔ بعدی اضافه می‌شود.</string>
+    <string name="settings_ipv6_supporting">وقتی خاموش باشد، اعتبارسنجی سرور تفکیک حداقل یک نشانی IPv4 می‌خواهد و VPN نشانی و مسیر DNS مجازی IPv6 را حذف می‌کند و اجازه می‌دهد ترافیک معمولی IPv6 از VPN عبور نکند. تغییر این گزینه VPN فعال را راه‌اندازی مجدد می‌کند.</string>
+    <string name="settings_boot_title">شروع هنگام بوت</string>
+    <string name="settings_boot_supporting">پس از راه‌اندازی مجدد یا به‌روزرسانی برنامه، اگر VPN متصل بوده و اندروید اجازهٔ شروع پس‌زمینه بدهد، با همان سرور تفکیک ذخیره‌شده دوباره متصل می‌شود. هرگز سرور پیش‌فرض نمی‌سازد.</string>
     <string name="settings_fallbacks_title">سرورهای تفکیک پشتیبان</string>
     <string name="settings_fallbacks_supporting">حداکثر ۴ سرور تفکیک را برای امتحان پس از سرور فعال انتخاب کنید. سرور فعال نمی‌تواند هم‌زمان پشتیبان باشد.</string>
     <string name="fallback_limit_reached">حداکثر می‌توانید ۴ سرور تفکیک پشتیبان انتخاب کنید.</string>
@@ -124,8 +121,7 @@
     <string name="backup_import_success_body">تنظیمات و %1$s سرور تفکیک وارد شد.</string>
     <string name="backup_import_failed_title">ورود رد شد (%1$s خطا)</string>
     <string name="settings_more_title">عیب‌یابی و اطلاعات</string>
-    <string name="settings_unimplemented_note">گزینه‌های اتصال، شروع خودکار و خروجی عیب‌یابی تا زمان پیاده‌سازی آن قابلیت‌ها پنهان هستند.</string>
-
+    <string name="settings_unimplemented_note">ثبت مفصل پرس‌وجوها و خروجی گزارش در این نسخه موجود نیست. VPN، انتخاب سرور تفکیک و آمار عیب‌یابی فعال هستند.</string>
     <string name="import_error_line">%1$s — %2$s</string>
     <string name="import_error_invalid_json">فایل JSON معتبر نیست یا از حد تودرتویی بیشتر است.</string>
     <string name="import_error_unknown_field">فیلد ناشناخته: %1$s</string>
@@ -135,7 +131,6 @@
     <string name="import_error_unsupported_schema">نسخهٔ قالب پشتیبانی‌نشده: %1$s</string>
     <string name="import_error_too_large">فایل از حداکثر اندازهٔ مجاز بزرگ‌تر است.</string>
     <string name="error_at_path">%1$s (%2$s)</string>
-
     <string name="error_storage_failed">ذخیره‌سازی محلی ناموفق بود. فایل قبلی بدون تغییر باقی ماند.</string>
     <string name="error_secret_storage_failed">ذخیرهٔ امن رمز DoH ممکن نشد.</string>
     <string name="error_not_found">این مورد دیگر وجود ندارد.</string>
@@ -148,7 +143,6 @@
     <string name="error_upstream_tls">اعتبارسنجی TLS برای سرور تفکیک بالادستی ناموفق بود.</string>
     <string name="error_resource_exhausted">منابع موتور تمام شده است.</string>
     <string name="error_internal">خطای داخلی.</string>
-
     <string name="validation_id_invalid">از ۱ تا ۶۴ حرف کوچک انگلیسی، رقم، نقطه، زیرخط یا خط تیره استفاده کنید.</string>
     <string name="validation_id_duplicate">این شناسه قبلاً استفاده شده است (%1$s).</string>
     <string name="validation_name_required">نام الزامی است.</string>
@@ -169,10 +163,8 @@
     <string name="validation_ipv6_needs_ipv4">وقتی رهگیری IPv6 خاموش است، حداقل یک نشانی IPv4 الزامی است.</string>
     <string name="validation_secret_redacted">رمز DoH باید دوباره وارد شود.</string>
     <string name="validation_too_many_resolvers">حداکثر ۶۴ سرور تفکیک سفارشی مجاز است.</string>
-
     <string name="diagnostics_title">عیب‌یابی</string>
     <string name="diagnostics_engine_title">موتور DNS</string>
-    <string name="diagnostics_engine_not_implemented">موتور شروع نشده است. VPN در این مرحله پیاده‌سازی نشده است.</string>
     <string name="diagnostics_native_smoke_label">آزمون دود FFI بومی</string>
     <string name="diagnostics_version_label">نسخه</string>
     <string name="diagnostics_package_label">بسته</string>
@@ -185,17 +177,15 @@
     <string name="diagnostics_none">هیچ‌کدام</string>
     <string name="diagnostics_ipv6_label">رهگیری IPv6</string>
     <string name="diagnostics_no_telemetry_note">AetherDNS هیچ تلمتری، تبلیغات، حساب کاربری، تحلیل رفتار یا همگام‌سازی ابری ندارد. عیب‌یابی و گزارش‌ها روی همین دستگاه می‌مانند.</string>
-
     <string name="logs_title">گزارش‌ها</string>
     <string name="logs_clear">پاک کردن گزارش‌ها</string>
     <string name="logs_empty">هنوز رویداد گزارشی وجود ندارد.</string>
-    <string name="logs_shell_note">فقط حلقهٔ حافظهٔ موقت (ذخیره نمی‌شود، نام پرس‌وجو ندارد، رمزها پاک‌سازی می‌شوند). رویدادهای موتور VPN و گزارش مفصل در مراحل بعدی اضافه می‌شوند.</string>
+    <string name="logs_shell_note">فقط حلقهٔ حافظهٔ موقت (ذخیره نمی‌شود، نام پرس‌وجو ندارد، رمزها پاک‌سازی می‌شوند). رویدادهای موتور VPN نیز ثبت می‌شوند؛ گزارش مفصل پرس‌وجوها و خروجی در مراحل بعدی اضافه می‌شوند.</string>
     <string name="log_entry_header">%1$s · %2$s · %3$s</string>
     <string name="log_level_debug">اشکال‌زدایی</string>
     <string name="log_level_info">اطلاع</string>
     <string name="log_level_warn">هشدار</string>
     <string name="log_level_error">خطا</string>
-
     <string name="about_title">درباره</string>
     <string name="about_version">نسخهٔ %1$s (ساخت %2$s)</string>
     <string name="about_build_debug">ساخت اشکال‌زدایی</string>
@@ -204,7 +194,79 @@
     <string name="about_license_title">مجوز</string>
     <string name="about_license_body">AetherDNS نرم‌افزار آزاد و متن‌باز تحت مجوز MIT است. حق نشر &#169; 2026 AetherDNS contributors.</string>
     <string name="about_privacy_title">حریم خصوصی</string>
-    <string name="about_privacy_body">هیچ تلمتری، تبلیغات، حساب کاربری، تحلیل رفتار یا سرویس ابری وجود ندارد. تنظیمات، سرورهای تفکیک سفارشی، رمزهای رمزگذاری‌شدهٔ DoH و گزارش‌ها روی همین دستگاه می‌مانند مگر آن‌که خودتان پشتیبان خروجی بگیرید. پشتیبان‌گیری اندروید غیرفعال است.</string>
+    <string name="about_privacy_body">هیچ تلمتری، تبلیغات، حساب کاربری، تحلیل رفتار یا سرویس ابری وجود ندارد. تنظیمات، سرورهای تفکیک سفارشی، رمزهای رمزگذاری‌شدهٔ DoH، وضعیت مطلوب VPN و گزارش‌ها روی همین دستگاه می‌مانند مگر آن‌که خودتان پشتیبان خروجی بگیرید. پشتیبان‌گیری اندروید غیرفعال است.</string>
     <string name="about_limitations_title">محدودیت‌ها</string>
-    <string name="about_limitations_body">فقط‌DNS بودن جلوی همهٔ نشت‌ها را نمی‌گیرد: DNS ثابت‌شده و DoH/DoT تعبیه‌شده در برنامه‌ها AetherDNS را دور می‌زنند و DNS خصوصی اندروید می‌تواند آن را مختل کند. وقتی VPN خاموش است، اندروید از DNS شبکه استفاده می‌کند مگر VPN همیشه‌فعال همراه مسدودسازی فعال باشد. TCP/53 سمت کلاینت، اعتبارسنجی DNSSEC، DoQ یا DoH3 و DoH مبتنی بر HTTP/1.1 پشتیبانی نمی‌شوند. VPN در این مرحله پیاده‌سازی نشده است.</string>
+    <string name="about_limitations_body">فقط‌DNS بودن جلوی همهٔ نشت‌ها را نمی‌گیرد: DNS ثابت‌شده و DoH/DoT تعبیه‌شده در برنامه‌ها AetherDNS را دور می‌زنند و DNS خصوصی اندروید می‌تواند آن را مختل کند. وقتی VPN خاموش است، اندروید از DNS شبکه استفاده می‌کند مگر VPN همیشه‌فعال همراه مسدودسازی فعال باشد. این نسخه فقط سرورهای تفکیک UDP ساده را پشتیبانی می‌کند؛ DoT/DoH، کش/ادغام، بازگشت داخلی TCP، TCP/53 کلاینت، اعتبارسنجی DNSSEC، DoQ، DoH3 و DoH مبتنی بر HTTP/1.1 هنوز پیاده‌سازی نشده‌اند.</string>
+    <string name="vpn_state_idle">قطع شده</string>
+    <string name="vpn_state_needs_restore">نیاز به بازیابی</string>
+    <string name="vpn_state_permission_required">نیاز به اجازهٔ VPN</string>
+    <string name="vpn_state_starting">در حال اتصال…</string>
+    <string name="vpn_state_connected">متصل</string>
+    <string name="vpn_state_reconnecting">در انتظار شبکه…</string>
+    <string name="vpn_state_stopping">در حال قطع اتصال…</string>
+    <string name="vpn_state_revoked">اجازهٔ VPN لغو شد</string>
+    <string name="vpn_state_error">خطای اتصال</string>
+    <string name="action_connect">اتصال</string>
+    <string name="action_disconnect">قطع اتصال</string>
+    <string name="action_retry">تلاش دوباره</string>
+    <string name="action_dismiss">بستن</string>
+    <string name="action_restore">بازیابی VPN</string>
+    <string name="action_allow_notifications">اجازهٔ اعلان‌ها</string>
+    <string name="dashboard_connection_title">اتصال VPN</string>
+    <string name="dashboard_restore_body">آخرین جلسهٔ VPN به‌درستی متوقف نشده است. آن را با انتخاب ذخیره‌شدهٔ سرور تفکیک بازیابی کنید.</string>
+    <string name="dashboard_permission_required_note">اندروید برای ایجاد VPN به اجازهٔ شما نیاز دارد. در پنجرهٔ سیستم اجازه دهید یا برای ماندن در حالت قطع، لغو کنید.</string>
+    <string name="dashboard_revoked_note">اندروید یا برنامهٔ VPN دیگری این اتصال را لغو کرد. AetherDNS VPN را متوقف کرد و اتصال ذخیره‌شده را پاک کرد.</string>
+    <string name="dashboard_error_title">خطای اتصال</string>
+    <string name="dashboard_plain_udp_note">این نسخه فقط DNS روی UDP ساده را هدایت می‌کند. پروتکل‌های دیگر با خطای واضح متوقف می‌شوند.</string>
+    <string name="dashboard_notifications_title">اعلان‌ها خاموش هستند</string>
+    <string name="dashboard_notifications_body">VPN همچنان می‌تواند اجرا شود، اما ممکن است اندروید اعلان وضعیت را پنهان کند. برای دیدن وضعیت اتصال و استفاده از «قطع اتصال» در اعلان، اجازهٔ اعلان‌ها را بدهید.</string>
+    <string name="dashboard_protocol_unsupported">این سرور تفکیک از پروتکلی استفاده می‌کند که موتور در این نسخه پشتیبانی نمی‌کند. اتصال با خطا متوقف می‌شود؛ فعلاً یک سرور تفکیک UDP ساده انتخاب کنید.</string>
+    <string name="dashboard_config_change_note">تغییر سرور تفکیک، پشتیبان‌ها یا IPv6، VPN فعال را به‌طور خودکار راه‌اندازی مجدد می‌کند.</string>
+    <string name="dashboard_connect_requires_resolver">پیش از اتصال یک سرور تفکیک فعال انتخاب کنید.</string>
+    <string name="notification_channel_status_name">وضعیت VPN</string>
+    <string name="notification_channel_status_description">وضعیت کم‌اهمیت و پیوستهٔ اتصال VPN.</string>
+    <string name="notification_channel_error_name">خطاهای VPN</string>
+    <string name="notification_channel_error_description">خطاهای اتصال که نیاز به توجه دارند.</string>
+    <string name="notification_connecting">در حال اتصال…</string>
+    <string name="notification_connected">متصل · %1$s</string>
+    <string name="notification_waiting_network">در انتظار شبکه…</string>
+    <string name="notification_error_title">اتصال DNS ناموفق بود</string>
+    <string name="notification_error_text">برای باز کردن AetherDNS ضربه بزنید.</string>
+    <string name="notification_disconnect">قطع اتصال</string>
+    <string name="diagnostics_vpn_state_label">وضعیت VPN</string>
+    <string name="diagnostics_engine_not_running">موتور فعالی وجود ندارد. برای دریافت آمار، VPN را متصل کنید.</string>
+    <string name="diagnostics_stats_poll_note">آمار موتور فقط زمانی که این صفحه قابل مشاهده است هر ثانیه یک بار خوانده می‌شود.</string>
+    <string name="diagnostics_device_title">دستگاه و برنامه</string>
+    <string name="diagnostics_engine_version_label">نسخهٔ موتور</string>
+    <string name="diagnostics_engine_state_label">وضعیت موتور</string>
+    <string name="diagnostics_uptime_label">مدت اجرا</string>
+    <string name="diagnostics_seconds_value">%1$s ثانیه</string>
+    <string name="diagnostics_queries_label">پرسش‌ها</string>
+    <string name="diagnostics_upstream_attempts_label">تلاش‌های بالادستی</string>
+    <string name="diagnostics_timeouts_label">مهلت‌های تمام‌شدهٔ بالادستی</string>
+    <string name="diagnostics_upstream_errors_label">خطاهای بالادستی</string>
+    <string name="diagnostics_protect_failures_label">شکست در محافظت از سوکت</string>
+    <string name="diagnostics_truncated_client_label">پاسخ‌های کوتاه‌شده به کلاینت</string>
+    <string name="diagnostics_queue_label">صف (ورودی / خروجی)</string>
+    <string name="diagnostics_queue_value">%1$s / %2$s</string>
+    <string name="diagnostics_drops_title">بسته‌های حذف‌شده</string>
+    <string name="diagnostics_drop_malformed">IP نامعتبر</string>
+    <string name="diagnostics_drop_fragments">قطعه‌های IP</string>
+    <string name="diagnostics_drop_non_udp">غیر UDP</string>
+    <string name="diagnostics_drop_non_dns">مقصد غیر DNS</string>
+    <string name="diagnostics_drop_backpressure">فشار عقب‌گرد</string>
+    <string name="diagnostics_drop_dns_malformed">DNS نامعتبر</string>
+    <string name="diagnostics_drop_unexpected_destination">مقصد غیرمنتظره</string>
+    <string name="diagnostics_drop_family_disabled">خانوادهٔ IP غیرفعال</string>
+    <string name="diagnostics_drop_oversize_udp">UDP بیش‌ازحد بزرگ</string>
+    <string name="diagnostics_drop_client_tcp">TCP/53 کلاینت (پشتیبانی نمی‌شود)</string>
+    <string name="diagnostics_resolver_stats_title">آمار سرورهای تفکیک</string>
+    <string name="diagnostics_resolver_stat">%1$s (%2$s) · %3$s میلی‌ثانیه p50 · %4$s خطا</string>
+    <string name="diagnostics_resolver_stat_no_latency">%1$s (%2$s) · %3$s خطا</string>
+    <string name="diagnostics_private_dns_label">DNS خصوصی (سیستم)</string>
+    <string name="diagnostics_private_dns_off">خاموش</string>
+    <string name="diagnostics_private_dns_opportunistic">خودکار</string>
+    <string name="diagnostics_private_dns_hostname">نام میزبان دقیق: %1$s</string>
+    <string name="diagnostics_private_dns_unknown">نامشخص</string>
+    <string name="diagnostics_private_dns_advisory">برای اینکه AetherDNS بتواند DNS سیستم را رهگیری کند، DNS خصوصی اندروید را خاموش کنید (یا حالت خودکار را روی دستگاه خود بررسی کنید). این نسخه فقط سرورهای تفکیک UDP ساده را هدایت می‌کند؛ DNS خصوصی فقط راهنمایی است و برنامه هرگز آن را تغییر نمی‌دهد.</string>
 </resources>

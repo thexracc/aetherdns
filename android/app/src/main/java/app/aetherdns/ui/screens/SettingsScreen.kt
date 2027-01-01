@@ -177,6 +177,27 @@ fun SettingsScreen(
                     )
                 }
                 Spacer(Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.settings_boot_title),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_boot_supporting),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(
+                        checked = state.settings.autoStartOnBoot,
+                        onCheckedChange = viewModel::setAutoStartOnBoot,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.settings_fallbacks_title),
                     style = MaterialTheme.typography.labelLarge,

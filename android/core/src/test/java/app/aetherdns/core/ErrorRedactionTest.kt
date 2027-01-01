@@ -15,6 +15,51 @@ class ErrorRedactionTest {
     }
 
     @Test
+    fun mapsNativeErrorPrefixesWhileSanitizingDetails() {
+        assertEquals(
+            AetherError(AetherErrorCode.CONFIG_INVALID, "INVALID_CONFIG: bad"),
+            ErrorMapper.fromNativeMessage("INVALID_CONFIG: bad"),
+        )
+        assertEquals(
+            AetherError(AetherErrorCode.CONFIG_INVALID, "UNSUPPORTED: DOH"),
+            ErrorMapper.fromNativeMessage("UNSUPPORTED: DOH"),
+        )
+        assertEquals(
+            AetherError(AetherErrorCode.TUN_ESTABLISH_FAILED, "TUN_IO: eof"),
+            ErrorMapper.fromNativeMessage("TUN_IO: eof"),
+        )
+        assertEquals(
+            AetherError(AetherErrorCode.PROTECT_FAILED, "PROTECT_FAILED: fd"),
+            ErrorMapper.fromNativeMessage("PROTECT_FAILED: fd"),
+        )
+        assertEquals(
+            AetherError(AetherErrorCode.RESOURCE_EXHAUSTED, "RESOURCE_EXHAUSTED: full"),
+            ErrorMapper.fromNativeMessage("RESOURCE_EXHAUSTED: full"),
+        )
+        assertEquals(
+            AetherError(AetherErrorCode.ENGINE_START_FAILED, "RUNTIME: stopped"),
+            ErrorMapper.fromNativeMessage("RUNTIME: stopped"),
+        )
+        assertEquals(
+            AetherError(AetherErrorCode.INTERNAL, "PANIC: boom"),
+            ErrorMapper.fromNativeMessage("PANIC: boom"),
+        )
+        assertEquals(
+            AetherError(AetherErrorCode.INTERNAL, "mystery"),
+            ErrorMapper.fromNativeMessage("mystery"),
+        )
+        assertEquals(AetherError(AetherErrorCode.INTERNAL, null), ErrorMapper.fromNativeMessage(null))
+        assertEquals(AetherError(AetherErrorCode.INTERNAL, null), ErrorMapper.fromNativeMessage("  "))
+        assertEquals(
+            AetherError(
+                AetherErrorCode.CONFIG_INVALID,
+                "INVALID_CONFIG: https://***@dns.example/dns-query?token=***",
+            ),
+            ErrorMapper.fromNativeMessage("INVALID_CONFIG: https://user:pass@dns.example/dns-query?token=secret"),
+        )
+    }
+
+    @Test
     fun redactsUrlUserinfoAndQueryValuesAndBoundsLength() {
         assertEquals(
             "https://***@dns.example/dns-query?token=***",

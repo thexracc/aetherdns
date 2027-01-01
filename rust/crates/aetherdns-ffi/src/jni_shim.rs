@@ -34,7 +34,7 @@ impl JniCallbacks {
                     jni_sig!("(I)Z"),
                     &[JValue::Int(fd)],
                 )?;
-                Ok(ret.z()?)
+                ret.z()
             })
             .unwrap_or(false)
         }))

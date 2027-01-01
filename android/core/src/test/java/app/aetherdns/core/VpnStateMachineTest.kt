@@ -101,6 +101,95 @@ class VpnStateMachineTest {
     }
 
     @Test
+    fun restartCreatesNewGenerationFromActiveAndIdleStates() {
+        val machine = VpnStateMachine()
+        val idleRestart = assertIs<VpnState.Starting>(machine.transition(VpnEvent.Restart))
+        assertEquals(1L, idleRestart.generation)
+        assertEquals(false, idleRestart.tunReady)
+        assertEquals(false, idleRestart.engineReady)
+
+        val connected = VpnStateMachine().apply {
+            transition(VpnEvent.Connect(false))
+            val gen = assertIs<VpnState.Starting>(state).generation
+            transition(VpnEvent.TunEstablished(gen))
+            transition(VpnEvent.EngineReady(gen))
+            assertIs<VpnState.Connected>(state)
+        }
+        val restarted = assertIs<VpnState.Starting>(connected.transition(VpnEvent.Restart))
+        assertEquals(2L, restarted.generation)
+        assertEquals(VpnState.Starting(2L), connected.state)
+
+        val permission = VpnStateMachine().apply { transition(VpnEvent.Connect(true)) }
+        assertEquals(VpnState.PermissionRequired, permission.transition(VpnEvent.Restart))
+
+        val stopping = VpnStateMachine().apply {
+            transition(VpnEvent.Connect(false))
+            transition(VpnEvent.StopRequested)
+        }
+        val stoppingState = stopping.state
+        assertEquals(stoppingState, stopping.transition(VpnEvent.Restart))
+    }
+
+    @Test
+    fun serviceErrorTransitionsFromEveryStateWithoutGenerationGuessing() {
+        val serviceError = AetherError(AetherErrorCode.CONFIG_INVALID, "bad config")
+        fun errorOf(state: VpnState): VpnState.Error = assertIs<VpnState.Error>(
+            VpnStateMachine(state).transition(VpnEvent.ServiceError(serviceError)),
+        )
+
+        assertEquals(VpnState.Error(serviceError), errorOf(VpnState.Idle))
+        assertEquals(VpnState.Error(serviceError), errorOf(VpnState.NeedsRestore))
+        assertEquals(VpnState.Error(serviceError), errorOf(VpnState.PermissionRequired))
+        assertEquals(VpnState.Error(serviceError, 4L), errorOf(VpnState.Starting(4L)))
+        assertEquals(VpnState.Error(serviceError, 5L), errorOf(VpnState.Connected(5L)))
+        assertEquals(VpnState.Error(serviceError, 6L), errorOf(VpnState.Reconnecting(6L)))
+        assertEquals(VpnState.Error(serviceError), errorOf(VpnState.Revoked(7L)))
+        assertEquals(
+            VpnState.Stopping(8L),
+            VpnStateMachine(VpnState.Stopping(8L)).transition(VpnEvent.ServiceError(serviceError)),
+        )
+        val existing = AetherError(AetherErrorCode.INTERNAL)
+        assertEquals(
+            VpnState.Error(serviceError, 9L),
+            VpnStateMachine(VpnState.Error(existing, 9L)).transition(VpnEvent.ServiceError(serviceError)),
+        )
+    }
+
+    @Test
+    fun startFailureFromConnectedAndReconnectingAndStaleIgnored() {
+        val machine = VpnStateMachine().apply {
+            transition(VpnEvent.Connect(false))
+            val gen = assertIs<VpnState.Starting>(state).generation
+            transition(VpnEvent.TunEstablished(gen))
+            transition(VpnEvent.EngineReady(gen))
+        }
+        assertEquals(
+            VpnState.Connected(1L),
+            machine.transition(VpnEvent.StartFailed(2L, error)),
+        )
+        assertEquals(VpnState.Reconnecting(1L), machine.transition(VpnEvent.NetworkLost(1L)))
+        assertEquals(
+            VpnState.Error(error, 1L),
+            machine.transition(VpnEvent.StartFailed(1L, error)),
+        )
+    }
+
+    @Test
+    fun revocationFromStoppingAndStaleAcknowledgement() {
+        val machine = VpnStateMachine().apply {
+            transition(VpnEvent.Connect(false))
+            transition(VpnEvent.StopRequested)
+        }
+        assertEquals(VpnState.Stopping(1L), machine.state)
+        assertEquals(VpnState.Stopping(1L), machine.transition(VpnEvent.RevokedEvent(2L)))
+        assertEquals(VpnState.Stopping(1L), machine.state)
+        assertEquals(VpnState.Revoked(1L), machine.transition(VpnEvent.RevokedEvent(1L)))
+        assertEquals(VpnState.Idle, machine.transition(VpnEvent.AcknowledgeRevoked))
+        assertEquals(VpnState.Idle, machine.transition(VpnEvent.AcknowledgeRevoked))
+        assertEquals(VpnState.Idle, machine.transition(VpnEvent.DismissError))
+    }
+
+    @Test
     fun networkLossAndRecovery() {
         val machine = VpnStateMachine()
         machine.transition(VpnEvent.Connect(false))

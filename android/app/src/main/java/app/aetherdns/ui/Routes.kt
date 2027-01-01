@@ -12,6 +12,14 @@ data object WelcomeRoute
 data object HowItWorksRoute
 
 @Serializable
+@SerialName("vpn_consent")
+data object VpnConsentRoute
+
+@Serializable
+@SerialName("notification_permission")
+data object NotificationPermissionRoute
+
+@Serializable
 @SerialName("guidance")
 data object GuidanceRoute
 

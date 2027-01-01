@@ -1,9 +1,13 @@
 package app.aetherdns
 
 import android.content.Context
+import app.aetherdns.core.ConfigSnapshotBuilder
+import app.aetherdns.core.ConfigSnapshotResult
 import app.aetherdns.core.ParseOutcome
 import app.aetherdns.core.PresetsCodec
 import app.aetherdns.core.Resolver
+import app.aetherdns.core.VpnController
+import app.aetherdns.core.VpnState
 import app.aetherdns.data.DesiredStateStore
 import app.aetherdns.data.backup.BackupManager
 import app.aetherdns.data.log.DiagnosticsLog
@@ -13,7 +17,12 @@ import app.aetherdns.data.secrets.FileSecretStore
 import app.aetherdns.data.secrets.SecretStore
 import app.aetherdns.data.settings.DataStoreSettingsRepository
 import app.aetherdns.data.settings.settingsDataStore
+import app.aetherdns.native.NativeEngineFactory
 import app.aetherdns.native.NativeSmoke
+import app.aetherdns.vpn.ActiveEngineRegistry
+import app.aetherdns.vpn.AndroidVpnServiceGateway
+import app.aetherdns.vpn.StoreBackedDesiredStatePersistence
+import app.aetherdns.vpn.VpnConfigRepository
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,6 +30,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 class AppContainer(context: Context) {
@@ -46,6 +56,19 @@ class AppContainer(context: Context) {
         log = log,
     )
     val desiredState = DesiredStateStore(appContext)
+    val vpnConfigRepository = VpnConfigRepository(
+        settings = settings,
+        resolvers = resolvers,
+        desiredState = desiredState,
+        scope = applicationScope,
+    )
+    val engineFactory = NativeEngineFactory
+    val activeEngineRegistry = ActiveEngineRegistry()
+    val vpnController = VpnController(
+        gateway = AndroidVpnServiceGateway(appContext),
+        persistence = StoreBackedDesiredStatePersistence(desiredState),
+    )
+
     private val _nativeSmoke = MutableStateFlow<String?>(null)
     val nativeSmoke: StateFlow<String?> = _nativeSmoke.asStateFlow()
 
@@ -53,6 +76,41 @@ class AppContainer(context: Context) {
         log.add(DiagnosticsLog.LEVEL_INFO, "APP_STARTED")
         applicationScope.launch(Dispatchers.IO) { resolvers.load() }
         applicationScope.launch(Dispatchers.IO) { runNativeSmoke() }
+        applicationScope.launch {
+            combine(settings.state, resolvers.catalog) { settingsSnapshot, catalog ->
+                if (settingsSnapshot.loaded && catalog.loaded) {
+                    settingsSnapshot.settings to catalog.all
+                } else {
+                    null
+                }
+            }.collect { loaded ->
+                if (loaded != null) reconcileActiveSession(loaded.first, loaded.second)
+            }
+        }
+    }
+
+    /**
+     * Applies resolver/fallback/IPv6 changes to a running session through a
+     * controlled restart. Invalid selections stop the session visibly instead
+     * of silently keeping stale upstream configuration.
+     */
+    private fun reconcileActiveSession(
+        settingsSnapshot: app.aetherdns.core.AppSettings,
+        resolvers: List<Resolver>,
+    ) {
+        val state = vpnController.currentState
+        if (state !is VpnState.Starting &&
+            state !is VpnState.Connected &&
+            state !is VpnState.Reconnecting
+        ) {
+            return
+        }
+        when (val result = ConfigSnapshotBuilder.build(settingsSnapshot, resolvers)) {
+            is ConfigSnapshotResult.Invalid ->
+                vpnController.reportError(result.error)
+            is ConfigSnapshotResult.Ready ->
+                vpnController.requestRestart(result.snapshot.toConnectSpec())
+        }
     }
 
     private fun runNativeSmoke() {

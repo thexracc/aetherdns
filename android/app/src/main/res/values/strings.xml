@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AetherDNS</string>
-    <string name="vpn_not_implemented_title">VPN not implemented yet</string>
-    <string name="vpn_not_implemented_note">The VPN data path is not implemented in this milestone. AetherDNS does not connect to any resolver and does not change your device DNS yet.</string>
     <string name="native_smoke_running">running…</string>
-
     <string name="common_loading">Loading…</string>
     <string name="action_next">Next</string>
     <string name="action_back">Back</string>
@@ -23,21 +20,23 @@
     <string name="action_duplicate_to_custom">Duplicate to custom</string>
     <string name="toggle_on">On</string>
     <string name="toggle_off">Off</string>
-
     <string name="onboarding_welcome_title">Welcome to AetherDNS</string>
-    <string name="onboarding_welcome_body">AetherDNS is a local, open-source DNS changer for Android. This milestone provides resolver management, settings, and validated backup files. It does not create a VPN yet.</string>
+    <string name="onboarding_welcome_body">AetherDNS is a local, open-source DNS changer for Android. This build manages resolvers and settings, and can run a DNS-only VPN that forwards Plain UDP DNS queries to your selected resolver.</string>
     <string name="onboarding_how_title">How AetherDNS works</string>
-    <string name="onboarding_how_item_dns_only">AetherDNS is designed as a DNS-only split tunnel. When the VPN is implemented, only DNS sent through Android\'s system resolver to the virtual DNS address is handled.</string>
+    <string name="onboarding_how_item_dns_only">AetherDNS is a DNS-only split tunnel: only DNS sent through Android\'s system resolver to the virtual DNS address is handled. Other traffic is not routed through the VPN.</string>
     <string name="onboarding_how_item_bypass">Apps that hardcode public DNS servers, or that use their own DoH or DoT connections, bypass AetherDNS.</string>
     <string name="onboarding_how_item_no_leaks">AetherDNS cannot block every DNS leak on its own. If the VPN is stopped or revoked, Android uses the network DNS unless you enable always-on VPN and block connections without VPN.</string>
     <string name="onboarding_how_item_private_dns">Android Private DNS is controlled by the operating system and can bypass or break the system-DNS path used by AetherDNS.</string>
     <string name="onboarding_guidance_title">Settings and limits</string>
     <string name="onboarding_guidance_always_on">For protection when the VPN is down, review Android always-on VPN and block connections without VPN in system settings. AetherDNS only guides; it cannot enforce this.</string>
-    <string name="onboarding_guidance_m1_status">In this version, resolver editing, validation, encrypted storage for DoH path secrets, and backup import/export are available without a VPN. Connection controls appear in a later milestone.</string>
-    <string name="onboarding_guidance_private_dns">No DNSSEC validation, DoQ, DoH3, or HTTP/1.1 DoH is supported. Check the About screen for the full limitation list.</string>
-
+    <string name="onboarding_guidance_m1_status">In this build, the VPN forwards Plain UDP upstream resolvers only. DoT and DoH resolvers can be stored, but connecting with one fails closed until a later milestone. Cache, coalescing, and internal TCP fallback are also not implemented yet.</string>
+    <string name="onboarding_guidance_private_dns">No DNSSEC validation, DoQ, DoH3, or HTTP/1.1 DoH is supported. For system DNS interception, set Android Private DNS to Off (or verify Automatic on your device). Check the About screen for the full limitation list.</string>
+    <string name="onboarding_vpn_consent_title">VPN permission</string>
+    <string name="onboarding_vpn_consent_body">Android shows a system consent dialog the first time AetherDNS creates its DNS-only VPN. If you decline, you can still finish setup and grant permission later when you connect.</string>
+    <string name="onboarding_vpn_consent_allow">Request VPN permission</string>
+    <string name="onboarding_notification_title">Notification permission</string>
+    <string name="onboarding_notification_body">AetherDNS shows an ongoing notification with connection status and a Disconnect action. If notifications are denied, the VPN still runs, but Android may hide that notification.</string>
     <string name="dashboard_title">Dashboard</string>
-    <string name="dashboard_m1_honest_note">Connection controls are hidden until the VPN is implemented. No status here claims that a VPN is connected.</string>
     <string name="dashboard_active_resolver_title">Active resolver</string>
     <string name="dashboard_no_active_resolver">No active resolver selected.</string>
     <string name="dashboard_fallbacks_title">Fallback resolvers</string>
@@ -46,7 +45,6 @@
     <string name="dashboard_local_catalog_title">Local catalog</string>
     <string name="dashboard_catalog_counts">%1$s presets, %2$s custom resolvers</string>
     <string name="dashboard_ipv6_status">IPv6 interception setting: %1$s</string>
-
     <string name="resolvers_title">Resolvers</string>
     <string name="resolvers_search">Search</string>
     <string name="resolvers_search_hint">Search name, ID, host, or address</string>
@@ -72,7 +70,6 @@
     <string name="secret_missing_short">Missing — re-enter</string>
     <string name="secret_stored_encrypted">Stored encrypted (hidden)</string>
     <string name="doh_path_supporting">Stored encrypted in the Keystore-backed secret store. Never included in redacted exports or logs.</string>
-
     <string name="field_name">Name</string>
     <string name="field_id">ID</string>
     <string name="field_source">Source</string>
@@ -89,11 +86,9 @@
     <string name="port_default_value">%1$s (default)</string>
     <string name="addresses_supporting">One IP address per line, or comma-separated. Up to 8 addresses.</string>
     <string name="local_resolver_warning">Allows private LAN or ULA addresses. Only use resolvers you trust on your local network.</string>
-
     <string name="protocol_plain_udp">Plain UDP</string>
     <string name="protocol_dot">DoT</string>
     <string name="protocol_doh">DoH</string>
-
     <string name="settings_title">Settings</string>
     <string name="settings_appearance_title">Appearance and language</string>
     <string name="settings_theme_label">Theme</string>
@@ -105,7 +100,9 @@
     <string name="language_persian">فارسی</string>
     <string name="settings_connection_title">Connection and DNS</string>
     <string name="settings_ipv6_title">IPv6 interception</string>
-    <string name="settings_ipv6_supporting">When off, resolver validation requires at least one IPv4 address and exported configs disable IPv6 interception. VPN interception arrives in a later milestone.</string>
+    <string name="settings_ipv6_supporting">When off, resolver validation requires at least one IPv4 address and the VPN omits IPv6 virtual DNS and routes while allowing ordinary IPv6 traffic to bypass the VPN. Changing this restarts an active VPN.</string>
+    <string name="settings_boot_title">Start on boot</string>
+    <string name="settings_boot_supporting">After a reboot or app update, reconnect with the same saved resolver when the VPN was connected and Android allows a background start. It never invents a default resolver.</string>
     <string name="settings_fallbacks_title">Fallback resolvers</string>
     <string name="settings_fallbacks_supporting">Choose up to 4 resolvers to try after the active resolver. The active resolver cannot also be a fallback.</string>
     <string name="fallback_limit_reached">You can select at most 4 fallback resolvers.</string>
@@ -124,8 +121,7 @@
     <string name="backup_import_success_body">Imported settings and %1$s resolvers.</string>
     <string name="backup_import_failed_title">Import rejected (%1$s errors)</string>
     <string name="settings_more_title">Diagnostics and information</string>
-    <string name="settings_unimplemented_note">Connection, auto-start, and diagnostics export options are hidden until those features are implemented.</string>
-
+    <string name="settings_unimplemented_note">Verbose query logging and log export are not available in this build. VPN, resolver selection, and Diagnostics stats are active.</string>
     <string name="import_error_line">%1$s — %2$s</string>
     <string name="import_error_invalid_json">The file is not valid JSON or exceeds the nesting limit.</string>
     <string name="import_error_unknown_field">Unknown field: %1$s</string>
@@ -135,7 +131,6 @@
     <string name="import_error_unsupported_schema">Unsupported schema version: %1$s</string>
     <string name="import_error_too_large">The file exceeds the maximum allowed size.</string>
     <string name="error_at_path">%1$s (%2$s)</string>
-
     <string name="error_storage_failed">Local storage failed. The previous file was left unchanged.</string>
     <string name="error_secret_storage_failed">Could not store the DoH secret securely.</string>
     <string name="error_not_found">The item no longer exists.</string>
@@ -148,7 +143,6 @@
     <string name="error_upstream_tls">TLS verification failed for the upstream resolver.</string>
     <string name="error_resource_exhausted">Engine resources are exhausted.</string>
     <string name="error_internal">Internal error.</string>
-
     <string name="validation_id_invalid">Use 1–64 lowercase letters, digits, dot, underscore, or hyphen.</string>
     <string name="validation_id_duplicate">This ID is already in use (%1$s).</string>
     <string name="validation_name_required">Name is required.</string>
@@ -169,10 +163,8 @@
     <string name="validation_ipv6_needs_ipv4">At least one IPv4 address is required when IPv6 interception is off.</string>
     <string name="validation_secret_redacted">The DoH secret must be re-entered.</string>
     <string name="validation_too_many_resolvers">At most 64 custom resolvers are allowed.</string>
-
     <string name="diagnostics_title">Diagnostics</string>
     <string name="diagnostics_engine_title">DNS engine</string>
-    <string name="diagnostics_engine_not_implemented">Engine not started. VPN is not implemented in this milestone.</string>
     <string name="diagnostics_native_smoke_label">Native FFI smoke</string>
     <string name="diagnostics_version_label">Version</string>
     <string name="diagnostics_package_label">Package</string>
@@ -185,17 +177,15 @@
     <string name="diagnostics_none">None</string>
     <string name="diagnostics_ipv6_label">IPv6 interception</string>
     <string name="diagnostics_no_telemetry_note">AetherDNS has no telemetry, ads, accounts, analytics, or cloud sync. Diagnostics and logs stay on this device.</string>
-
     <string name="logs_title">Logs</string>
     <string name="logs_clear">Clear logs</string>
     <string name="logs_empty">No log events yet.</string>
-    <string name="logs_shell_note">In-memory ring buffer only (not persisted, no query names, secrets redacted). Events from the VPN engine and verbose logging arrive in later milestones.</string>
+    <string name="logs_shell_note">In-memory ring buffer only (not persisted, no query names, secrets redacted). Events from the VPN engine are included; verbose query logging and export arrive in later milestones.</string>
     <string name="log_entry_header">%1$s · %2$s · %3$s</string>
     <string name="log_level_debug">DEBUG</string>
     <string name="log_level_info">INFO</string>
     <string name="log_level_warn">WARN</string>
     <string name="log_level_error">ERROR</string>
-
     <string name="about_title">About</string>
     <string name="about_version">Version %1$s (build %2$s)</string>
     <string name="about_build_debug">Debug build</string>
@@ -204,7 +194,79 @@
     <string name="about_license_title">License</string>
     <string name="about_license_body">AetherDNS is free and open-source software under the MIT License. Copyright &#169; 2026 AetherDNS contributors.</string>
     <string name="about_privacy_title">Privacy</string>
-    <string name="about_privacy_body">No telemetry, ads, accounts, analytics, or cloud services. Settings, custom resolvers, encrypted DoH secrets, and logs stay on this device unless you export a backup yourself. Android backup is disabled.</string>
+    <string name="about_privacy_body">No telemetry, ads, accounts, analytics, or cloud services. Settings, custom resolvers, encrypted DoH secrets, VPN desired state, and logs stay on this device unless you export a backup yourself. Android backup is disabled.</string>
     <string name="about_limitations_title">Limitations</string>
-    <string name="about_limitations_body">DNS-only is not leak-proof: hardcoded DNS and app-embedded DoH/DoT bypass AetherDNS, and Android Private DNS can override it. When the VPN is down, Android uses network DNS unless always-on VPN with blocking is enabled. No client TCP/53, no DNSSEC validation, no DoQ or DoH3, and no HTTP/1.1 DoH. The VPN is not implemented in this milestone.</string>
+    <string name="about_limitations_body">DNS-only is not leak-proof: hardcoded DNS and app-embedded DoH/DoT bypass AetherDNS, and Android Private DNS can override it. When the VPN is down, Android uses network DNS unless always-on VPN with blocking is enabled. This build supports Plain UDP upstream resolvers only; DoT/DoH, cache/coalescing, internal TCP fallback, client TCP/53, DNSSEC validation, DoQ, DoH3, and HTTP/1.1 DoH are not implemented yet.</string>
+    <string name="vpn_state_idle">Disconnected</string>
+    <string name="vpn_state_needs_restore">Restore needed</string>
+    <string name="vpn_state_permission_required">VPN permission needed</string>
+    <string name="vpn_state_starting">Connecting…</string>
+    <string name="vpn_state_connected">Connected</string>
+    <string name="vpn_state_reconnecting">Waiting for network…</string>
+    <string name="vpn_state_stopping">Disconnecting…</string>
+    <string name="vpn_state_revoked">VPN revoked</string>
+    <string name="vpn_state_error">Connection error</string>
+    <string name="action_connect">Connect</string>
+    <string name="action_disconnect">Disconnect</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_restore">Restore VPN</string>
+    <string name="action_allow_notifications">Allow notifications</string>
+    <string name="dashboard_connection_title">VPN connection</string>
+    <string name="dashboard_restore_body">The last VPN session was not stopped cleanly. Restore it with the saved resolver selection.</string>
+    <string name="dashboard_permission_required_note">Android needs your permission to create the VPN. Grant it in the system dialog, or cancel to stay disconnected.</string>
+    <string name="dashboard_revoked_note">Android or another VPN app revoked this connection. AetherDNS stopped the VPN and cleared the saved connection.</string>
+    <string name="dashboard_error_title">Connection error</string>
+    <string name="dashboard_plain_udp_note">This build forwards Plain UDP DNS only. Other protocols fail closed with a visible error.</string>
+    <string name="dashboard_notifications_title">Notifications are off</string>
+    <string name="dashboard_notifications_body">The VPN can still run, but Android may hide the status notification. Allow notifications to see connection status and use Disconnect from the notification.</string>
+    <string name="dashboard_protocol_unsupported">This resolver uses a protocol not supported by the engine in this build. Connecting fails closed; choose a Plain UDP resolver for now.</string>
+    <string name="dashboard_config_change_note">Resolver, fallback, and IPv6 changes restart an active VPN automatically.</string>
+    <string name="dashboard_connect_requires_resolver">Choose an active resolver before connecting.</string>
+    <string name="notification_channel_status_name">VPN status</string>
+    <string name="notification_channel_status_description">Low-priority ongoing VPN connection status.</string>
+    <string name="notification_channel_error_name">VPN errors</string>
+    <string name="notification_channel_error_description">Connection failures that need attention.</string>
+    <string name="notification_connecting">Connecting…</string>
+    <string name="notification_connected">Connected · %1$s</string>
+    <string name="notification_waiting_network">Waiting for network…</string>
+    <string name="notification_error_title">DNS connection failed</string>
+    <string name="notification_error_text">Tap to open AetherDNS.</string>
+    <string name="notification_disconnect">Disconnect</string>
+    <string name="diagnostics_vpn_state_label">VPN state</string>
+    <string name="diagnostics_engine_not_running">No active engine. Connect the VPN to collect stats.</string>
+    <string name="diagnostics_stats_poll_note">Engine stats are polled once per second only while this screen is visible.</string>
+    <string name="diagnostics_device_title">Device and app</string>
+    <string name="diagnostics_engine_version_label">Engine version</string>
+    <string name="diagnostics_engine_state_label">Engine state</string>
+    <string name="diagnostics_uptime_label">Uptime</string>
+    <string name="diagnostics_seconds_value">%1$s s</string>
+    <string name="diagnostics_queries_label">Queries</string>
+    <string name="diagnostics_upstream_attempts_label">Upstream attempts</string>
+    <string name="diagnostics_timeouts_label">Upstream timeouts</string>
+    <string name="diagnostics_upstream_errors_label">Upstream errors</string>
+    <string name="diagnostics_protect_failures_label">Socket protect failures</string>
+    <string name="diagnostics_truncated_client_label">Truncated replies to client</string>
+    <string name="diagnostics_queue_label">Queue (in / out)</string>
+    <string name="diagnostics_queue_value">%1$s / %2$s</string>
+    <string name="diagnostics_drops_title">Packet drops</string>
+    <string name="diagnostics_drop_malformed">Malformed IP</string>
+    <string name="diagnostics_drop_fragments">IP fragments</string>
+    <string name="diagnostics_drop_non_udp">Non-UDP</string>
+    <string name="diagnostics_drop_non_dns">Non-DNS destination</string>
+    <string name="diagnostics_drop_backpressure">Backpressure</string>
+    <string name="diagnostics_drop_dns_malformed">Malformed DNS</string>
+    <string name="diagnostics_drop_unexpected_destination">Unexpected destination</string>
+    <string name="diagnostics_drop_family_disabled">Disabled IP family</string>
+    <string name="diagnostics_drop_oversize_udp">Oversize UDP</string>
+    <string name="diagnostics_drop_client_tcp">Client TCP/53 (unsupported)</string>
+    <string name="diagnostics_resolver_stats_title">Resolver stats</string>
+    <string name="diagnostics_resolver_stat">%1$s (%2$s) · %3$s ms p50 · %4$s failures</string>
+    <string name="diagnostics_resolver_stat_no_latency">%1$s (%2$s) · %3$s failures</string>
+    <string name="diagnostics_private_dns_label">Private DNS (system)</string>
+    <string name="diagnostics_private_dns_off">Off</string>
+    <string name="diagnostics_private_dns_opportunistic">Automatic</string>
+    <string name="diagnostics_private_dns_hostname">Strict hostname: %1$s</string>
+    <string name="diagnostics_private_dns_unknown">Unknown</string>
+    <string name="diagnostics_private_dns_advisory">For AetherDNS to intercept system DNS, set Android Private DNS to Off (or verify Automatic on your device). This build forwards Plain UDP resolvers only; Private DNS is advisory and never modified by the app.</string>
 </resources>

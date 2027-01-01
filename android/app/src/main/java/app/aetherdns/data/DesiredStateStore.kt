@@ -4,12 +4,13 @@ import android.content.Context
 import androidx.core.content.edit
 import app.aetherdns.core.DesiredVpnState
 import app.aetherdns.core.DesiredVpnStateSanitizer
+import app.aetherdns.core.VpnDesiredStatePersistence
 
 /** Persisted desired VPN snapshot; consumed by the service in M2. */
-class DesiredStateStore(context: Context) {
+class DesiredStateStore(context: Context) : VpnDesiredStatePersistence {
     private val prefs = context.getSharedPreferences("service_state", Context.MODE_PRIVATE)
 
-    fun read(): DesiredVpnState {
+    override fun read(): DesiredVpnState {
         val fallbacksRaw = prefs.getString(KEY_FALLBACKS, "").orEmpty()
         val fallbacks = if (fallbacksRaw.isBlank()) emptyList() else fallbacksRaw.split(',').filter { it.isNotBlank() }
         return DesiredVpnStateSanitizer.sanitize(
@@ -23,7 +24,7 @@ class DesiredStateStore(context: Context) {
         )
     }
 
-    fun write(state: DesiredVpnState) {
+    override fun write(state: DesiredVpnState) {
         val clean = DesiredVpnStateSanitizer.sanitize(state)
         prefs.edit {
             putBoolean(KEY_DESIRED, clean.desired)

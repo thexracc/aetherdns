@@ -77,6 +77,22 @@ object ErrorMapper {
         else -> AetherErrorCode.INTERNAL
     }
 
+    /** Maps a native last_error string (prefix + redacted detail) to a UI error. */
+    fun fromNativeMessage(message: String?): AetherError {
+        val clean = sanitizeDetail(message)
+        val code = when {
+            clean == null -> AetherErrorCode.INTERNAL
+            clean.startsWith("INVALID_CONFIG:") -> AetherErrorCode.CONFIG_INVALID
+            clean.startsWith("UNSUPPORTED:") -> AetherErrorCode.CONFIG_INVALID
+            clean.startsWith("TUN_IO:") -> AetherErrorCode.TUN_ESTABLISH_FAILED
+            clean.startsWith("PROTECT_FAILED:") -> AetherErrorCode.PROTECT_FAILED
+            clean.startsWith("RESOURCE_EXHAUSTED:") -> AetherErrorCode.RESOURCE_EXHAUSTED
+            clean.startsWith("RUNTIME:") -> AetherErrorCode.ENGINE_START_FAILED
+            else -> AetherErrorCode.INTERNAL
+        }
+        return AetherError(code, clean)
+    }
+
     /**
      * Redacts userinfo and query values from technical details and bounds the
      * length. Never pass raw stack traces or user-entered qnames here.
