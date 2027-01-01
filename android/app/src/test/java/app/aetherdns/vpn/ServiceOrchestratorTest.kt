@@ -481,9 +481,8 @@ class ServiceOrchestratorTest {
         val second = snapshot("udp-b")
         assertTrue(first.configHash != second.configHash)
         harness.loader.startResults[second.configHash] = ConfigSnapshotResult.Ready(second)
-        val restarted = assertIs<VpnState.Starting>(
-            harness.controller.requestRestart(second.toConnectSpec()),
-        )
+        assertTrue(harness.controller.requestRestart(second.toConnectSpec()))
+        val restarted = assertIs<VpnState.Starting>(harness.controller.currentState)
         assertEquals(2L, restarted.generation)
         harness.orchestrator.handleRestart(second.configHash)
 
