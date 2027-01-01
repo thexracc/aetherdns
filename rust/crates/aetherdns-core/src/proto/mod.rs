@@ -647,7 +647,7 @@ pub fn shape_client_response(
         let mut out = Vec::with_capacity(full_len);
         out.extend_from_slice(&prefix);
         // Counts: all non-OPT records retain their original section membership.
-        write_counts(&mut out, &response.records, true);
+        write_counts(&mut out, &response.records, include_client_opt);
         for record in &full_records {
             out.extend_from_slice(record);
         }
@@ -1144,6 +1144,22 @@ mod tests {
         // Re-validate structurally through parse of first section counts.
         let an = read_u16(&shaped.bytes, 6).unwrap() as usize;
         assert!(an > 0 && an < 40);
+    }
+
+    #[test]
+    fn full_response_without_client_opt_has_no_additional_count() {
+        let query = parse_query(&build_simple_query(0x5555, &["a", "test"], 1, 1)).unwrap();
+        assert!(!query.has_opt);
+        let records = vec![a_record([1, 1, 1, 1])];
+        let response_bytes = sample_response(0x6666, b"a", &records, 0);
+        let validated = validate_response(&response_bytes, 0x6666, &query.question).unwrap();
+        let shaped = shape_client_response(&validated, &query, ShapeOptions { family_max: 1472 });
+        assert!(!shaped.truncated);
+        assert_eq!(read_u16(&shaped.bytes, 6), Some(1)); // ANCOUNT
+        assert_eq!(read_u16(&shaped.bytes, 10), Some(0)); // ARCOUNT: no phantom OPT
+        // Response ends after the single answer record; no OPT pseudo-RR appended.
+        let expected = DNS_HEADER_LEN + query.question.wire_len() + records[0].len();
+        assert_eq!(shaped.bytes.len(), expected);
     }
 
     #[test]
